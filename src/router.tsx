@@ -5,7 +5,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import { ProductList, ProductForm, ProductDetail } from './pages/products';
 import { SalesOrderList, SalesOrderForm, SalesOrderDetail } from './pages/sales-orders';
-import { PurchaseOrderList, PurchaseOrderForm } from './pages/purchase-orders';
+import { PurchaseOrderList, PurchaseOrderForm, PurchaseOrderDetail } from './pages/purchase-orders';
 import { InventoryList } from './pages/inventory';
 import { CustomerList, CustomerForm } from './pages/customers';
 import { SupplierList, SupplierForm } from './pages/suppliers';
@@ -58,6 +58,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <PurchaseOrderList /> },
           { path: 'new', element: <PurchaseOrderForm /> },
+          { path: ':id', element: <PurchaseOrderDetail /> },
           { path: ':id/edit', element: <PurchaseOrderForm /> },
         ],
       },
