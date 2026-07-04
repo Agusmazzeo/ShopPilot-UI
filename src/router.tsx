@@ -4,7 +4,7 @@ import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import { ProductList, ProductForm, ProductDetail } from './pages/products';
-import { SalesOrderList, SalesOrderForm } from './pages/sales-orders';
+import { SalesOrderList, SalesOrderForm, SalesOrderDetail } from './pages/sales-orders';
 import { PurchaseOrderList, PurchaseOrderForm } from './pages/purchase-orders';
 import { InventoryList } from './pages/inventory';
 import { CustomerList, CustomerForm } from './pages/customers';
@@ -49,6 +49,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <SalesOrderList /> },
           { path: 'new', element: <SalesOrderForm /> },
+          { path: ':id', element: <SalesOrderDetail /> },
           { path: ':id/edit', element: <SalesOrderForm /> },
         ],
       },
