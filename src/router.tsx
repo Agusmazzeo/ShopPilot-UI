@@ -1,26 +1,115 @@
-import { createBrowserRouter } from 'react-router-dom'
-import MainLayout from './layouts/MainLayout'
-import Home from './pages/Home'
-import Login from './pages/Login'
-import Dashboard from './pages/Dashboard'
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { AppLayout } from './layouts/AppLayout';
+import { ProtectedRoute } from './components/routing/ProtectedRoute';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import { ProductList, ProductForm, ProductDetail } from './pages/products';
+import { SalesOrderList, SalesOrderForm } from './pages/sales-orders';
+import { PurchaseOrderList, PurchaseOrderForm } from './pages/purchase-orders';
+import { InventoryList } from './pages/inventory';
+import { CustomerList, CustomerForm } from './pages/customers';
+import { SupplierList, SupplierForm } from './pages/suppliers';
+import { ClientList, ClientForm } from './pages/clients';
+import { Settings } from './pages/settings';
+import { ShopList, ShopForm } from './pages/shops';
+import { UserList, UserForm } from './pages/users';
 
 export const router = createBrowserRouter([
   {
+    path: '/login',
+    element: <Login />,
+  },
+  {
     path: '/',
-    element: <MainLayout />,
+    element: (
+      <ProtectedRoute>
+        <AppLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
-        element: <Home />,
-      },
-      {
-        path: 'login',
-        element: <Login />,
+        element: <Navigate to="/dashboard" replace />,
       },
       {
         path: 'dashboard',
         element: <Dashboard />,
       },
+      {
+        path: 'products',
+        children: [
+          { index: true, element: <ProductList /> },
+          { path: 'new', element: <ProductForm /> },
+          { path: ':id', element: <ProductDetail /> },
+          { path: ':id/edit', element: <ProductForm /> },
+        ],
+      },
+      {
+        path: 'sales-orders',
+        children: [
+          { index: true, element: <SalesOrderList /> },
+          { path: 'new', element: <SalesOrderForm /> },
+          { path: ':id/edit', element: <SalesOrderForm /> },
+        ],
+      },
+      {
+        path: 'purchase-orders',
+        children: [
+          { index: true, element: <PurchaseOrderList /> },
+          { path: 'new', element: <PurchaseOrderForm /> },
+          { path: ':id/edit', element: <PurchaseOrderForm /> },
+        ],
+      },
+      {
+        path: 'inventory',
+        children: [
+          { index: true, element: <InventoryList /> },
+        ],
+      },
+      {
+        path: 'customers',
+        children: [
+          { index: true, element: <CustomerList /> },
+          { path: 'new', element: <CustomerForm /> },
+          { path: ':id/edit', element: <CustomerForm /> },
+        ],
+      },
+      {
+        path: 'suppliers',
+        children: [
+          { index: true, element: <SupplierList /> },
+          { path: 'new', element: <SupplierForm /> },
+          { path: ':id/edit', element: <SupplierForm /> },
+        ],
+      },
+      {
+        path: 'shops',
+        children: [
+          { index: true, element: <ShopList /> },
+          { path: 'new', element: <ShopForm /> },
+          { path: ':id/edit', element: <ShopForm /> },
+        ],
+      },
+      {
+        path: 'users',
+        children: [
+          { index: true, element: <UserList /> },
+          { path: 'new', element: <UserForm /> },
+          { path: ':id/edit', element: <UserForm /> },
+        ],
+      },
+      {
+        path: 'clients',
+        children: [
+          { index: true, element: <ClientList /> },
+          { path: 'new', element: <ClientForm /> },
+          { path: ':id/edit', element: <ClientForm /> },
+        ],
+      },
+      {
+        path: 'settings',
+        element: <Settings />,
+      },
     ],
   },
-])
+]);
