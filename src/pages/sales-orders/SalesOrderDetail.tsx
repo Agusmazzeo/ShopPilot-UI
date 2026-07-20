@@ -10,6 +10,8 @@ import { useToast } from '@/hooks/useToast';
 import { useAuth } from '@/contexts/AuthContext';
 import { StatusBadge } from '@/components/sales-orders/StatusBadge';
 import { OrderItemsTable } from '@/components/sales-orders/OrderItemsTable';
+import { customerService } from '@/services/customer.service';
+import { Customer } from '@/models/customer.model';
 
 export default function SalesOrderDetail() {
   const { id } = useParams();
@@ -20,6 +22,7 @@ export default function SalesOrderDetail() {
   const [items, setItems] = useState<SalesOrderItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [customer, setCustomer] = useState<Customer | null>(null);
 
   const clientId = user?.clientId;
 
@@ -35,6 +38,9 @@ export default function SalesOrderDetail() {
     try {
       const data = await salesOrderService.get(clientId, id!);
       setOrder(data);
+      customerService.get(clientId, data.customerId)
+        .then(setCustomer)
+        .catch(() => {});
     } catch (error: any) {
       toast.error('Failed to load sales order', error.response?.data?.message);
       navigate('/sales-orders');
@@ -187,7 +193,7 @@ export default function SalesOrderDetail() {
                 </div>
                 <div>
                   <h3 className="text-sm font-medium text-[--text-medium] mb-2">Customer</h3>
-                  <p className="text-[--text-dark]">{order.customerId}</p>
+                  <p className="text-[--text-dark]">{customer?.name ?? order.customerId}</p>
                 </div>
                 <div>
                   <h3 className="text-sm font-medium text-[--text-medium] mb-2">Order Date</h3>
