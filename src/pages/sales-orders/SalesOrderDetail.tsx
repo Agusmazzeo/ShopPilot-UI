@@ -47,7 +47,7 @@ export default function SalesOrderDetail() {
     if (!clientId) return;
     try {
       const data = await salesOrderService.listItems(clientId, id!);
-      setItems(data.data);
+      setItems(data);
     } catch (error: any) {
       console.error('Failed to load order items:', error);
     }
@@ -84,8 +84,17 @@ export default function SalesOrderDetail() {
 
   const handleFulfill = async () => {
     if (!clientId || !order) return;
-    // In a real implementation, this would show a dialog to select quantities to fulfill
-    toast.info('Fulfill workflow', 'This would open a dialog to fulfill items');
+    if (!confirm('Mark this order as fulfilled?')) return;
+    try {
+      setActionLoading(true);
+      const updated = await salesOrderService.fulfill(clientId, order.id);
+      setOrder(updated);
+      toast.success('Order fulfilled successfully');
+    } catch (error: any) {
+      toast.error('Failed to fulfill order', error.response?.data?.message);
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   if (loading || !order) {

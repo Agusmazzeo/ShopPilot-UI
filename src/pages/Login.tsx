@@ -1,37 +1,115 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card } from '@/components/ui/card';
+import { useAuth } from '@/contexts/AuthContext';
+import { Store } from 'lucide-react';
+
+const loginSchema = z.object({
+  username: z.string().min(1, 'Username is required'),
+  password: z.string().min(1, 'Password is required'),
+  clientSlug: z.string().optional(),
+});
+
+type LoginFormData = z.infer<typeof loginSchema>;
+
 export default function Login() {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [isClientUser, setIsClientUser] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onSubmit = async (data: LoginFormData) => {
+    try {
+      await login(data);
+      navigate('/dashboard');
+    } catch (error) {
+      // Error handled by auth context
+    }
+  };
+
   return (
-    <div className="max-w-md mx-auto px-4 py-12">
-      <div className="bg-white p-8 rounded-lg shadow-md">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Login</h2>
-        <form className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email
-            </label>
-            <input
-              type="email"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="you@example.com"
-            />
+    <div className="min-h-screen flex items-center justify-center bg-[--bg-surface-2]">
+      <Card className="w-full max-w-md p-8">
+        <div className="flex flex-col items-center mb-6">
+          <div className="h-12 w-12 bg-[--primary-blue] rounded-lg flex items-center justify-center mb-3">
+            <Store className="h-6 w-6 text-white" />
           </div>
+          <h1 className="text-2xl font-bold text-[--text-dark]">ShopPilot</h1>
+          <p className="text-sm text-[--text-medium] mt-1">Sign in to your account</p>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <input
+            <Label htmlFor="username">Username</Label>
+            <Input
+              id="username"
+              type="text"
+              {...register('username')}
+              placeholder="Enter your username"
+              disabled={isSubmitting}
+            />
+            {errors.username && (
+              <p className="text-sm text-[--danger] mt-1">{errors.username.message}</p>
+            )}
+          </div>
+
+          <div>
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
               type="password"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="••••••••"
+              {...register('password')}
+              placeholder="Enter your password"
+              disabled={isSubmitting}
             />
+            {errors.password && (
+              <p className="text-sm text-[--danger] mt-1">{errors.password.message}</p>
+            )}
           </div>
-          <button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md font-medium"
-          >
-            Sign In
-          </button>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="isClientUser"
+              checked={isClientUser}
+              onChange={(e) => setIsClientUser(e.target.checked)}
+              className="rounded border-[--border-color]"
+            />
+            <Label htmlFor="isClientUser" className="font-normal">
+              Client user login
+            </Label>
+          </div>
+
+          {isClientUser && (
+            <div>
+              <Label htmlFor="clientSlug">Client Slug</Label>
+              <Input
+                id="clientSlug"
+                {...register('clientSlug')}
+                placeholder="your-company"
+                disabled={isSubmitting}
+              />
+            </div>
+          )}
+
+          <Button type="submit" className="w-full" disabled={isSubmitting}>
+            {isSubmitting ? 'Signing in...' : 'Sign In'}
+          </Button>
         </form>
-      </div>
+      </Card>
     </div>
-  )
+  );
 }
