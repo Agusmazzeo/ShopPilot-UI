@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
 import { Plus, Trash2, ArrowLeft } from 'lucide-react';
 import { supplierService } from '@/services/supplier.service';
+import { productService } from '@/services/product.service';
 import { Supplier } from '@/models/supplier.model';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -35,6 +36,7 @@ export default function PurchaseOrderForm() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [variantOptions, setVariantOptions] = useState<{ id: string; label: string; price: number; cost?: number }[]>([]);
   const isEdit = !!id;
 
   const clientId = user?.clientId;
@@ -74,6 +76,22 @@ export default function PurchaseOrderForm() {
   useEffect(() => {
     if (clientId) {
       supplierService.list(clientId, 1, 100).then((result) => setSuppliers(result.data)).catch(() => {});
+    }
+  }, [clientId]);
+
+  useEffect(() => {
+    if (clientId) {
+      productService.list(clientId, undefined, 1, 100).then((result) => {
+        const options = result.data.flatMap((product) =>
+          product.variants.map((v) => ({
+            id: v.id,
+            label: `${product.name} — ${v.name} (SKU: ${v.sku})`,
+            price: v.price,
+            cost: v.cost,
+          }))
+        );
+        setVariantOptions(options);
+      }).catch(() => {});
     }
   }, [clientId]);
 
@@ -252,13 +270,29 @@ export default function PurchaseOrderForm() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <div className="md:col-span-2">
-                    <Label htmlFor={`items.${index}.variantId`}>Variant ID *</Label>
-                    <Input
-                      id={`items.${index}.variantId`}
-                      {...register(`items.${index}.variantId`)}
-                      placeholder="Enter variant ID"
-                    />
+                  <div className="md:col-span-4">
+                    <Label>Product Variant *</Label>
+                    <Select
+                      value={watch(`items.${index}.variantId`)}
+                      onValueChange={(value) => {
+                        setValue(`items.${index}.variantId`, value, { shouldValidate: true });
+                        const variant = variantOptions.find((v) => v.id === value);
+                        if (variant) {
+                          setValue(`items.${index}.unitPrice`, variant.cost ?? variant.price);
+                        }
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a product variant" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {variantOptions.map((v) => (
+                          <SelectItem key={v.id} value={v.id}>
+                            {v.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     {errors.items?.[index]?.variantId && (
                       <p className="text-sm text-[--danger] mt-1">
                         {errors.items[index]?.variantId?.message}

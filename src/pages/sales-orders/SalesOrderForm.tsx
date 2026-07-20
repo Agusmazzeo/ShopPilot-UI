@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { salesOrderService } from '@/services/sales-order.service';
+import { productService } from '@/services/product.service';
 import { SalesOrder } from '@/models/sales-order.model';
 import { customerService } from '@/services/customer.service';
 import { Customer } from '@/models/customer.model';
@@ -37,6 +38,7 @@ export default function SalesOrderForm() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [variantOptions, setVariantOptions] = useState<{ id: string; label: string; price: number }[]>([]);
   const [order, setOrder] = useState<SalesOrder | null>(null);
   const isEdit = !!id;
 
@@ -79,6 +81,21 @@ export default function SalesOrderForm() {
   useEffect(() => {
     if (clientId) {
       customerService.list(clientId, 1, 100).then((result) => setCustomers(result.data)).catch(() => {});
+    }
+  }, [clientId]);
+
+  useEffect(() => {
+    if (clientId) {
+      productService.list(clientId, undefined, 1, 100).then((result) => {
+        const options = result.data.flatMap((product) =>
+          product.variants.map((v) => ({
+            id: v.id,
+            label: `${product.name} — ${v.name} (SKU: ${v.sku})`,
+            price: v.price,
+          }))
+        );
+        setVariantOptions(options);
+      }).catch(() => {});
     }
   }, [clientId]);
 
@@ -313,13 +330,29 @@ export default function SalesOrderForm() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <Label htmlFor={`items.${index}.variantId`}>Variant ID *</Label>
-                    <Input
-                      id={`items.${index}.variantId`}
-                      {...register(`items.${index}.variantId`)}
-                      placeholder="Variant ID"
-                    />
+                  <div className="md:col-span-3">
+                    <Label>Product Variant *</Label>
+                    <Select
+                      value={watch(`items.${index}.variantId`)}
+                      onValueChange={(value) => {
+                        setValue(`items.${index}.variantId`, value, { shouldValidate: true });
+                        const variant = variantOptions.find((v) => v.id === value);
+                        if (variant) {
+                          setValue(`items.${index}.unitPrice`, variant.price);
+                        }
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a product variant" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {variantOptions.map((v) => (
+                          <SelectItem key={v.id} value={v.id}>
+                            {v.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     {errors.items?.[index]?.variantId && (
                       <p className="text-sm text-[--danger] mt-1">
                         {errors.items[index]?.variantId?.message}
