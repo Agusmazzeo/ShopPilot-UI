@@ -1,0 +1,265 @@
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/useToast';
+import { userService } from '@/services/user.service';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card } from '@/components/ui/card';
+import { ArrowLeft } from 'lucide-react';
+
+const userSchema = z.object({
+  email: z.string().email('Invalid email address'),
+  username: z.string().min(3, 'Username must be at least 3 characters'),
+  password: z.string().min(8, 'Password must be at least 8 characters').optional().or(z.literal('')),
+  firstName: z.string().min(1, 'First name is required'),
+  lastName: z.string().min(1, 'Last name is required'),
+  phone: z.string().optional(),
+});
+
+type UserFormData = z.infer<typeof userSchema>;
+
+export default function UserForm() {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const isEdit = !!id;
+
+  const clientId = user?.clientId;
+  const isPlatformAdmin = user?.role === 'platform_admin' || user?.role === 'super_admin';
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<UserFormData>({
+    resolver: zodResolver(userSchema),
+    defaultValues: {
+      email: '',
+      username: '',
+      password: '',
+      firstName: '',
+      lastName: '',
+      phone: '',
+    },
+  });
+
+  useEffect(() => {
+    if (isEdit && id) {
+      loadUser();
+    }
+  }, [isEdit, id]);
+
+  const loadUser = async () => {
+    if (!id) return;
+
+    try {
+      setLoading(true);
+
+      // Try loading as platform user if admin, otherwise as client user
+      let userData;
+      if (isPlatformAdmin) {
+        try {
+          userData = await userService.platform.get(id);
+        } catch (error) {
+          // If platform user not found, try as client user
+          if (clientId) {
+            userData = await userService.client.get(clientId, id);
+          } else {
+            throw error;
+          }
+        }
+      } else if (clientId) {
+        userData = await userService.client.get(clientId, id);
+      }
+
+      if (userData) {
+        setValue('email', userData.email);
+        setValue('username', userData.username);
+        setValue('firstName', userData.firstName);
+        setValue('lastName', userData.lastName);
+        setValue('phone', userData.phone || '');
+      }
+    } catch (error: any) {
+      toast.error('Failed to load user', error.response?.data?.message);
+      navigate('/users');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onSubmit = async (data: UserFormData) => {
+    try {
+      if (isEdit && id) {
+        // Update existing user
+        const updateData = {
+          email: data.email,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          phone: data.phone || undefined,
+        };
+
+        if (isPlatformAdmin) {
+          await userService.platform.update(id, updateData);
+        } else if (clientId) {
+          await userService.client.update(clientId, id, updateData);
+        }
+        toast.success('User updated successfully');
+      } else {
+        // Create new user
+        if (!data.password) {
+          toast.error('Password is required for new users');
+          return;
+        }
+
+        const createData = {
+          email: data.email,
+          username: data.username,
+          password: data.password,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          phone: data.phone || undefined,
+        };
+
+        if (isPlatformAdmin) {
+          // For platform admins, create in the platform context by default
+          // You could add a toggle here to choose between platform and client
+          if (clientId) {
+            await userService.client.create(clientId, createData);
+          } else {
+            await userService.platform.create(createData);
+          }
+        } else if (clientId) {
+          await userService.client.create(clientId, createData);
+        }
+        toast.success('User created successfully');
+      }
+      navigate('/users');
+    } catch (error: any) {
+      toast.error(
+        isEdit ? 'Failed to update user' : 'Failed to create user',
+        error.response?.data?.message
+      );
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-(--text-medium)">Loading user...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="sm" onClick={() => navigate('/users')}>
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <div>
+          <h1 className="text-2xl font-bold text-(--text-dark)">
+            {isEdit ? 'Edit User' : 'New User'}
+          </h1>
+          <p className="text-(--text-medium)">
+            {isEdit ? 'Update user information' : 'Add a new user to the system'}
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <Card className="p-6">
+          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">User Information</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="firstName">First Name *</Label>
+              <Input id="firstName" {...register('firstName')} placeholder="Enter first name" />
+              {errors.firstName && (
+                <p className="text-sm text-(--danger) mt-1">{errors.firstName.message}</p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="lastName">Last Name *</Label>
+              <Input id="lastName" {...register('lastName')} placeholder="Enter last name" />
+              {errors.lastName && (
+                <p className="text-sm text-(--danger) mt-1">{errors.lastName.message}</p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="username">Username *</Label>
+              <Input
+                id="username"
+                {...register('username')}
+                placeholder="Enter username"
+                disabled={isEdit}
+              />
+              {errors.username && (
+                <p className="text-sm text-(--danger) mt-1">{errors.username.message}</p>
+              )}
+              {isEdit && (
+                <p className="text-sm text-(--text-medium) mt-1">Username cannot be changed</p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="email">Email *</Label>
+              <Input
+                id="email"
+                type="email"
+                {...register('email')}
+                placeholder="user@example.com"
+              />
+              {errors.email && (
+                <p className="text-sm text-(--danger) mt-1">{errors.email.message}</p>
+              )}
+            </div>
+
+            {!isEdit && (
+              <div>
+                <Label htmlFor="password">Password *</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  {...register('password')}
+                  placeholder="Enter password (min 8 characters)"
+                />
+                {errors.password && (
+                  <p className="text-sm text-(--danger) mt-1">{errors.password.message}</p>
+                )}
+              </div>
+            )}
+
+            <div>
+              <Label htmlFor="phone">Phone</Label>
+              <Input id="phone" {...register('phone')} placeholder="+1 (555) 123-4567" />
+              {errors.phone && (
+                <p className="text-sm text-(--danger) mt-1">{errors.phone.message}</p>
+              )}
+            </div>
+          </div>
+        </Card>
+
+        <div className="flex justify-end gap-4">
+          <Button type="button" variant="outline" onClick={() => navigate('/users')}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Saving...' : isEdit ? 'Update User' : 'Create User'}
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}

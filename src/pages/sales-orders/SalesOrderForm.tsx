@@ -219,7 +219,7 @@ export default function SalesOrderForm() {
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-[--text-medium]">Loading sales order...</p>
+          <p className="text-(--text-medium)">Loading sales order...</p>
         </div>
       </div>
     );
@@ -233,10 +233,10 @@ export default function SalesOrderForm() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-[--text-dark]">
+            <h1 className="text-2xl font-bold text-(--text-dark)">
               {isEdit ? `Sales Order ${order?.orderNumber}` : 'New Sales Order'}
             </h1>
-            <p className="text-[--text-medium]">
+            <p className="text-(--text-medium)">
               {isEdit ? 'Update order information' : 'Create a new sales order'}
             </p>
           </div>
@@ -271,7 +271,7 @@ export default function SalesOrderForm() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Card className="p-6">
-          <h2 className="text-lg font-semibold text-[--text-dark] mb-4">Order Information</h2>
+          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Order Information</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
               <Label htmlFor="customerId">Customer *</Label>
@@ -292,7 +292,7 @@ export default function SalesOrderForm() {
                 </SelectContent>
               </Select>
               {errors.customerId && (
-                <p className="text-sm text-[--danger] mt-1">{errors.customerId.message}</p>
+                <p className="text-sm text-(--danger) mt-1">{errors.customerId.message}</p>
               )}
             </div>
           </div>
@@ -300,7 +300,7 @@ export default function SalesOrderForm() {
 
         <Card className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-[--text-dark]">Order Items</h2>
+            <h2 className="text-lg font-semibold text-(--text-dark)">Order Items</h2>
             <Button type="button" variant="outline" size="sm" onClick={handleAddItem}>
               <Plus className="h-4 w-4 mr-2" />
               Add Item
@@ -308,21 +308,21 @@ export default function SalesOrderForm() {
           </div>
 
           {errors.items && (
-            <p className="text-sm text-[--danger] mb-4">{errors.items.message}</p>
+            <p className="text-sm text-(--danger) mb-4">{errors.items.message}</p>
           )}
 
           <div className="space-y-4">
             {fields.map((field, index) => (
-              <div key={field.id} className="border border-[--border-color] rounded-lg p-4">
+              <div key={field.id} className="border border-(--border-color) rounded-lg p-4">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-medium text-[--text-dark]">Item {index + 1}</h3>
+                  <h3 className="font-medium text-(--text-dark)">Item {index + 1}</h3>
                   {fields.length > 1 && (
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       onClick={() => handleRemoveItem(index)}
-                      className="text-[--danger]"
+                      className="text-(--danger)"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -354,7 +354,7 @@ export default function SalesOrderForm() {
                       </SelectContent>
                     </Select>
                     {errors.items?.[index]?.variantId && (
-                      <p className="text-sm text-[--danger] mt-1">
+                      <p className="text-sm text-(--danger) mt-1">
                         {errors.items[index]?.variantId?.message}
                       </p>
                     )}
@@ -369,7 +369,7 @@ export default function SalesOrderForm() {
                       placeholder="1"
                     />
                     {errors.items?.[index]?.quantity && (
-                      <p className="text-sm text-[--danger] mt-1">
+                      <p className="text-sm text-(--danger) mt-1">
                         {errors.items[index]?.quantity?.message}
                       </p>
                     )}
@@ -385,17 +385,17 @@ export default function SalesOrderForm() {
                       placeholder="0.00"
                     />
                     {errors.items?.[index]?.unitPrice && (
-                      <p className="text-sm text-[--danger] mt-1">
+                      <p className="text-sm text-(--danger) mt-1">
                         {errors.items[index]?.unitPrice?.message}
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-4 pt-4 border-t border-[--border-color]">
+                <div className="mt-4 pt-4 border-t border-(--border-color)">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-[--text-medium]">Item Total:</span>
-                    <span className="font-medium text-[--text-dark]">
+                    <span className="text-sm text-(--text-medium)">Item Total:</span>
+                    <span className="font-medium text-(--text-dark)">
                       {formatCurrency(items[index].quantity * items[index].unitPrice)}
                     </span>
                   </div>
@@ -404,10 +404,10 @@ export default function SalesOrderForm() {
             ))}
           </div>
 
-          <div className="mt-6 pt-6 border-t border-[--border-color]">
+          <div className="mt-6 pt-6 border-t border-(--border-color)">
             <div className="flex justify-between items-center">
-              <span className="text-lg font-semibold text-[--text-dark]">Order Total:</span>
-              <span className="text-2xl font-bold text-[--primary-blue]">
+              <span className="text-lg font-semibold text-(--text-dark)">Order Total:</span>
+              <span className="text-2xl font-bold text-(--primary-blue)">
                 {formatCurrency(calculateTotal())}
               </span>
             </div>

@@ -58,8 +58,8 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[--text-dark]">Dashboard</h1>
-        <p className="text-[--text-medium]">Welcome to ShopPilot</p>
+        <h1 className="text-2xl font-bold text-(--text-dark)">Dashboard</h1>
+        <p className="text-(--text-medium)">Welcome to ShopPilot</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -67,11 +67,11 @@ export default function Dashboard() {
           <Card key={stat.name} className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-[--text-medium]">{stat.name}</p>
-                <p className="text-2xl font-bold text-[--text-dark] mt-1">{stat.value}</p>
+                <p className="text-sm text-(--text-medium)">{stat.name}</p>
+                <p className="text-2xl font-bold text-(--text-dark) mt-1">{stat.value}</p>
               </div>
-              <div className="h-12 w-12 bg-[--accent-light] rounded-lg flex items-center justify-center">
-                <stat.icon className="h-6 w-6 text-[--primary-blue]" />
+              <div className="h-12 w-12 bg-(--accent-light) rounded-lg flex items-center justify-center">
+                <stat.icon className="h-6 w-6 text-(--primary-blue)" />
               </div>
             </div>
           </Card>
@@ -79,8 +79,8 @@ export default function Dashboard() {
       </div>
 
       <Card className="p-6">
-        <h2 className="text-lg font-semibold text-[--text-dark] mb-4">Recent Activity</h2>
-        <p className="text-[--text-medium]">No recent activity</p>
+        <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Recent Activity</h2>
+        <p className="text-(--text-medium)">No recent activity</p>
       </Card>
     </div>
   );

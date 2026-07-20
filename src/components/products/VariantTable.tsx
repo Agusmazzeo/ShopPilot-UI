@@ -13,14 +13,13 @@ import { Pencil, Trash2 } from 'lucide-react';
 
 interface VariantTableProps {
   variants: ProductVariant[];
-  onUpdate: () => void;
 }
 
-export function VariantTable({ variants, onUpdate }: VariantTableProps) {
+export function VariantTable({ variants }: VariantTableProps) {
   if (variants.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-[--text-medium]">No variants found</p>
+        <p className="text-(--text-medium)">No variants found</p>
       </div>
     );
   }
@@ -44,7 +43,7 @@ export function VariantTable({ variants, onUpdate }: VariantTableProps) {
               <TableCell className="font-mono">{variant.sku}</TableCell>
               <TableCell>{variant.name}</TableCell>
               <TableCell>${variant.price.toFixed(2)}</TableCell>
-              <TableCell>{variant.quantity}</TableCell>
+              <TableCell>{variant.inventory}</TableCell>
               <TableCell>
                 <Badge variant={variant.isActive ? 'default' : 'secondary'}>
                   {variant.isActive ? 'Active' : 'Inactive'}

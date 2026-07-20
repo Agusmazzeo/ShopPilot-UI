@@ -20,7 +20,7 @@ export function OrderItemsTable({ items, onRemove, readonly = false }: OrderItem
   if (items.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-[--text-medium]">No items in this order</p>
+        <p className="text-(--text-medium)">No items in this order</p>
       </div>
     );
   }

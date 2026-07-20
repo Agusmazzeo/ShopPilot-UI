@@ -23,9 +23,9 @@ export function ClientSelector() {
   if (!isPlatformAdmin) return null;
 
   return (
-    <div className="border-b border-[--border-color] bg-[--accent-light] px-6 py-2 flex items-center gap-3">
-      <Building2 className="h-4 w-4 text-[--primary-blue] shrink-0" />
-      <span className="text-sm text-[--text-medium] shrink-0">Viewing as client:</span>
+    <div className="border-b border-(--border-color) bg-(--accent-light) px-6 py-2 flex items-center gap-3">
+      <Building2 className="h-4 w-4 text-(--primary-blue) shrink-0" />
+      <span className="text-sm text-(--text-medium) shrink-0">Viewing as client:</span>
       <Select
         value={user?.clientId ?? ''}
         onValueChange={(value) => setActiveClient(value)}
@@ -42,7 +42,7 @@ export function ClientSelector() {
         </SelectContent>
       </Select>
       {!user?.clientId && (
-        <span className="text-xs text-[--danger]">
+        <span className="text-xs text-(--danger)">
           Select a client to load data
         </span>
       )}

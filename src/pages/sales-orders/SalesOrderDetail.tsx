@@ -108,7 +108,7 @@ export default function SalesOrderDetail() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-[--text-medium]">Loading...</p>
+          <p className="text-(--text-medium)">Loading...</p>
         </div>
       </div>
     );
@@ -121,7 +121,7 @@ export default function SalesOrderDetail() {
     }).format(amount);
   };
 
-  const canConfirm = order.status === 'pending';
+  const canConfirm = order.status === 'draft';
   const canCancel = order.status !== 'cancelled' && order.status !== 'fulfilled';
   const canFulfill = order.status === 'confirmed' || order.status === 'processing';
 
@@ -133,8 +133,8 @@ export default function SalesOrderDetail() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-[--text-dark]">{order.orderNumber}</h1>
-            <p className="text-[--text-medium]">Sales Order</p>
+            <h1 className="text-2xl font-bold text-(--text-dark)">{order.orderNumber}</h1>
+            <p className="text-(--text-medium)">Sales Order</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -188,67 +188,67 @@ export default function SalesOrderDetail() {
             <div className="space-y-6">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                 <div>
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Status</h3>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Status</h3>
                   <StatusBadge status={order.status} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Customer</h3>
-                  <p className="text-[--text-dark]">{customer?.name ?? order.customerId}</p>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Customer</h3>
+                  <p className="text-(--text-dark)">{customer?.name ?? order.customerId}</p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Order Date</h3>
-                  <p className="text-[--text-dark]">
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Order Date</h3>
+                  <p className="text-(--text-dark)">
                     {new Date(order.orderDate).toLocaleDateString()}
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Total Amount</h3>
-                  <p className="text-[--text-dark] font-semibold text-lg">
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Total Amount</h3>
+                  <p className="text-(--text-dark) font-semibold text-lg">
                     {formatCurrency(order.totalAmount)}
                   </p>
                 </div>
               </div>
 
               <div className="border-t pt-6">
-                <h3 className="text-sm font-medium text-[--text-medium] mb-4">Order Summary</h3>
+                <h3 className="text-sm font-medium text-(--text-medium) mb-4">Order Summary</h3>
                 <div className="space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-[--text-medium]">Subtotal</span>
-                    <span className="text-[--text-dark]">{formatCurrency(order.subtotal)}</span>
+                    <span className="text-(--text-medium)">Subtotal</span>
+                    <span className="text-(--text-dark)">{formatCurrency(order.subtotal)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[--text-medium]">Tax</span>
-                    <span className="text-[--text-dark]">{formatCurrency(order.taxAmount)}</span>
+                    <span className="text-(--text-medium)">Tax</span>
+                    <span className="text-(--text-dark)">{formatCurrency(order.taxAmount)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[--text-medium]">Shipping</span>
-                    <span className="text-[--text-dark]">{formatCurrency(order.shippingAmount)}</span>
+                    <span className="text-(--text-medium)">Shipping</span>
+                    <span className="text-(--text-dark)">{formatCurrency(order.shippingAmount)}</span>
                   </div>
                   <div className="flex justify-between pt-2 border-t font-semibold">
-                    <span className="text-[--text-dark]">Total</span>
-                    <span className="text-[--text-dark]">{formatCurrency(order.totalAmount)}</span>
+                    <span className="text-(--text-dark)">Total</span>
+                    <span className="text-(--text-dark)">{formatCurrency(order.totalAmount)}</span>
                   </div>
                 </div>
               </div>
 
               <div className="border-t pt-6">
-                <h3 className="text-sm font-medium text-[--text-medium] mb-4">Addresses</h3>
+                <h3 className="text-sm font-medium text-(--text-medium) mb-4">Addresses</h3>
                 <div className="grid grid-cols-2 gap-6">
                   <div>
-                    <h4 className="text-sm font-medium text-[--text-dark] mb-2">Shipping Address</h4>
-                    <p className="text-[--text-medium] whitespace-pre-line">{order.shippingAddress}</p>
+                    <h4 className="text-sm font-medium text-(--text-dark) mb-2">Shipping Address</h4>
+                    <p className="text-(--text-medium) whitespace-pre-line">{order.shippingAddress}</p>
                   </div>
                   <div>
-                    <h4 className="text-sm font-medium text-[--text-dark] mb-2">Billing Address</h4>
-                    <p className="text-[--text-medium] whitespace-pre-line">{order.billingAddress}</p>
+                    <h4 className="text-sm font-medium text-(--text-dark) mb-2">Billing Address</h4>
+                    <p className="text-(--text-medium) whitespace-pre-line">{order.billingAddress}</p>
                   </div>
                 </div>
               </div>
 
               {order.notes && (
                 <div className="border-t pt-6">
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Notes</h3>
-                  <p className="text-[--text-dark]">{order.notes}</p>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Notes</h3>
+                  <p className="text-(--text-dark)">{order.notes}</p>
                 </div>
               )}
             </div>
@@ -257,7 +257,7 @@ export default function SalesOrderDetail() {
 
         <TabsContent value="items">
           <Card className="p-6">
-            <h2 className="text-lg font-semibold text-[--text-dark] mb-6">Order Items</h2>
+            <h2 className="text-lg font-semibold text-(--text-dark) mb-6">Order Items</h2>
             <OrderItemsTable items={items} readonly />
           </Card>
         </TabsContent>

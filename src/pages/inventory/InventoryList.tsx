@@ -111,8 +111,8 @@ export default function InventoryList() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[--text-dark]">Inventory Management</h1>
-          <p className="text-[--text-medium]">Monitor and manage stock levels</p>
+          <h1 className="text-2xl font-bold text-(--text-dark)">Inventory Management</h1>
+          <p className="text-(--text-medium)">Monitor and manage stock levels</p>
         </div>
       </div>
 
@@ -120,31 +120,31 @@ export default function InventoryList() {
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-[--text-medium]">Loading inventory...</p>
+            <p className="text-(--text-medium)">Loading inventory...</p>
           </div>
         </div>
       ) : items.length === 0 ? (
         <Card className="p-12">
           <div className="text-center">
-            <div className="mx-auto h-12 w-12 bg-[--accent-light] rounded-lg flex items-center justify-center mb-4">
-              <Package className="h-6 w-6 text-[--primary-blue]" />
+            <div className="mx-auto h-12 w-12 bg-(--accent-light) rounded-lg flex items-center justify-center mb-4">
+              <Package className="h-6 w-6 text-(--primary-blue)" />
             </div>
-            <h3 className="text-lg font-medium text-[--text-dark] mb-2">
+            <h3 className="text-lg font-medium text-(--text-dark) mb-2">
               All stock levels are good
             </h3>
-            <p className="text-[--text-medium]">
+            <p className="text-(--text-medium)">
               No items are currently below their low stock thresholds
             </p>
           </div>
         </Card>
       ) : (
         <>
-          <Card className="p-4 bg-[--warning-light] border-[--warning]">
+          <Card className="p-4 bg-(--warning-light) border-(--warning)">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-[--warning] mt-0.5" />
+              <AlertTriangle className="h-5 w-5 text-(--warning) mt-0.5" />
               <div>
-                <h3 className="font-medium text-[--text-dark]">Low Stock Alert</h3>
-                <p className="text-sm text-[--text-medium]">
+                <h3 className="font-medium text-(--text-dark)">Low Stock Alert</h3>
+                <p className="text-sm text-(--text-medium)">
                   {total} item{total !== 1 ? 's are' : ' is'} currently below the low stock
                   threshold
                 </p>
@@ -156,7 +156,7 @@ export default function InventoryList() {
 
           {total > pageSize && (
             <div className="flex items-center justify-between">
-              <p className="text-sm text-[--text-medium]">
+              <p className="text-sm text-(--text-medium)">
                 Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, total)} of{' '}
                 {total} items
               </p>
@@ -222,10 +222,10 @@ export default function InventoryList() {
               />
             </div>
             {adjustmentDelta && !isNaN(parseInt(adjustmentDelta)) && (
-              <div className="p-3 bg-[--accent-light] rounded-lg">
-                <p className="text-sm text-[--text-medium]">
+              <div className="p-3 bg-(--accent-light) rounded-lg">
+                <p className="text-sm text-(--text-medium)">
                   New quantity will be:{' '}
-                  <span className="font-medium text-[--text-dark]">
+                  <span className="font-medium text-(--text-dark)">
                     {(selectedItem?.currentQuantity || 0) + parseInt(adjustmentDelta)}
                   </span>
                 </p>

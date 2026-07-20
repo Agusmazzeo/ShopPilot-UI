@@ -177,7 +177,7 @@ export default function ProductForm() {
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-[--text-medium]">Loading product...</p>
+          <p className="text-(--text-medium)">Loading product...</p>
         </div>
       </div>
     );
@@ -190,10 +190,10 @@ export default function ProductForm() {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-[--text-dark]">
+          <h1 className="text-2xl font-bold text-(--text-dark)">
             {isEdit ? 'Edit Product' : 'New Product'}
           </h1>
-          <p className="text-[--text-medium]">
+          <p className="text-(--text-medium)">
             {isEdit ? 'Update product information' : 'Create a new product'}
           </p>
         </div>
@@ -201,13 +201,13 @@ export default function ProductForm() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Card className="p-6">
-          <h2 className="text-lg font-semibold text-[--text-dark] mb-4">Product Information</h2>
+          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Product Information</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="code">Product Code *</Label>
               <Input id="code" {...register('code')} placeholder="PROD-001" />
               {errors.code && (
-                <p className="text-sm text-[--danger] mt-1">{errors.code.message}</p>
+                <p className="text-sm text-(--danger) mt-1">{errors.code.message}</p>
               )}
             </div>
 
@@ -229,7 +229,7 @@ export default function ProductForm() {
                 </SelectContent>
               </Select>
               {errors.shopId && (
-                <p className="text-sm text-[--danger] mt-1">{errors.shopId.message}</p>
+                <p className="text-sm text-(--danger) mt-1">{errors.shopId.message}</p>
               )}
             </div>
 
@@ -237,7 +237,7 @@ export default function ProductForm() {
               <Label htmlFor="name">Product Name *</Label>
               <Input id="name" {...register('name')} placeholder="Enter product name" />
               {errors.name && (
-                <p className="text-sm text-[--danger] mt-1">{errors.name.message}</p>
+                <p className="text-sm text-(--danger) mt-1">{errors.name.message}</p>
               )}
             </div>
 
@@ -259,7 +259,7 @@ export default function ProductForm() {
 
         <Card className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-[--text-dark]">Product Variants</h2>
+            <h2 className="text-lg font-semibold text-(--text-dark)">Product Variants</h2>
             <Button type="button" variant="outline" size="sm" onClick={handleAddVariant}>
               <Plus className="h-4 w-4 mr-2" />
               Add Variant
@@ -267,21 +267,21 @@ export default function ProductForm() {
           </div>
 
           {errors.variants && (
-            <p className="text-sm text-[--danger] mb-4">{errors.variants.message}</p>
+            <p className="text-sm text-(--danger) mb-4">{errors.variants.message}</p>
           )}
 
           <div className="space-y-4">
             {fields.map((field, index) => (
-              <div key={field.id} className="border border-[--border-color] rounded-lg p-4">
+              <div key={field.id} className="border border-(--border-color) rounded-lg p-4">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-medium text-[--text-dark]">Variant {index + 1}</h3>
+                  <h3 className="font-medium text-(--text-dark)">Variant {index + 1}</h3>
                   <div className="flex items-center gap-2">
                     <label className="flex items-center gap-2 text-sm">
                       <Checkbox
                         checked={watch(`variants.${index}.isDefault`)}
                         onCheckedChange={() => handleSetDefault(index)}
                       />
-                      <span className="text-[--text-medium]">Default</span>
+                      <span className="text-(--text-medium)">Default</span>
                     </label>
                     {fields.length > 1 && (
                       <Button
@@ -289,7 +289,7 @@ export default function ProductForm() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleRemoveVariant(index)}
-                        className="text-[--danger]"
+                        className="text-(--danger)"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -306,7 +306,7 @@ export default function ProductForm() {
                       placeholder="SKU-001"
                     />
                     {errors.variants?.[index]?.sku && (
-                      <p className="text-sm text-[--danger] mt-1">
+                      <p className="text-sm text-(--danger) mt-1">
                         {errors.variants[index]?.sku?.message}
                       </p>
                     )}
@@ -320,7 +320,7 @@ export default function ProductForm() {
                       placeholder="e.g., Small, Red, 16GB"
                     />
                     {errors.variants?.[index]?.name && (
-                      <p className="text-sm text-[--danger] mt-1">
+                      <p className="text-sm text-(--danger) mt-1">
                         {errors.variants[index]?.name?.message}
                       </p>
                     )}
@@ -336,7 +336,7 @@ export default function ProductForm() {
                       placeholder="0.00"
                     />
                     {errors.variants?.[index]?.price && (
-                      <p className="text-sm text-[--danger] mt-1">
+                      <p className="text-sm text-(--danger) mt-1">
                         {errors.variants[index]?.price?.message}
                       </p>
                     )}
@@ -362,7 +362,7 @@ export default function ProductForm() {
                       placeholder="0"
                     />
                     {errors.variants?.[index]?.inventory && (
-                      <p className="text-sm text-[--danger] mt-1">
+                      <p className="text-sm text-(--danger) mt-1">
                         {errors.variants[index]?.inventory?.message}
                       </p>
                     )}

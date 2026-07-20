@@ -41,14 +41,14 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[--bg-surface-2]">
+    <div className="min-h-screen flex items-center justify-center bg-(--bg-surface-2)">
       <Card className="w-full max-w-md p-8">
         <div className="flex flex-col items-center mb-6">
-          <div className="h-12 w-12 bg-[--primary-blue] rounded-lg flex items-center justify-center mb-3">
+          <div className="h-12 w-12 bg-(--primary-blue) rounded-lg flex items-center justify-center mb-3">
             <Store className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-[--text-dark]">ShopPilot</h1>
-          <p className="text-sm text-[--text-medium] mt-1">Sign in to your account</p>
+          <h1 className="text-2xl font-bold text-(--text-dark)">ShopPilot</h1>
+          <p className="text-sm text-(--text-medium) mt-1">Sign in to your account</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -62,7 +62,7 @@ export default function Login() {
               disabled={isSubmitting}
             />
             {errors.username && (
-              <p className="text-sm text-[--danger] mt-1">{errors.username.message}</p>
+              <p className="text-sm text-(--danger) mt-1">{errors.username.message}</p>
             )}
           </div>
 
@@ -76,7 +76,7 @@ export default function Login() {
               disabled={isSubmitting}
             />
             {errors.password && (
-              <p className="text-sm text-[--danger] mt-1">{errors.password.message}</p>
+              <p className="text-sm text-(--danger) mt-1">{errors.password.message}</p>
             )}
           </div>
 
@@ -86,7 +86,7 @@ export default function Login() {
               id="isClientUser"
               checked={isClientUser}
               onChange={(e) => setIsClientUser(e.target.checked)}
-              className="rounded border-[--border-color]"
+              className="rounded border-(--border-color)"
             />
             <Label htmlFor="isClientUser" className="font-normal">
               Client user login

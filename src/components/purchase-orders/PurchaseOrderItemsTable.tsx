@@ -20,7 +20,7 @@ export function PurchaseOrderItemsTable({ items, onRemove, readonly = false }: P
   if (items.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-[--text-medium]">No items in this purchase order</p>
+        <p className="text-(--text-medium)">No items in this purchase order</p>
       </div>
     );
   }

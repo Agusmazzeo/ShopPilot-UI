@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { SalesOrderStatus } from '@/models/sales-order.model';
 
 const statusConfig: Record<SalesOrderStatus, { label: string; variant: any }> = {
-  pending: { label: 'Pending', variant: 'secondary' },
+  draft: { label: 'Draft', variant: 'secondary' },
   confirmed: { label: 'Confirmed', variant: 'default' },
   processing: { label: 'Processing', variant: 'default' },
   partially_fulfilled: { label: 'Partially Fulfilled', variant: 'default' },

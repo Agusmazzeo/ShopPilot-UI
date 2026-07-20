@@ -1,8 +1,15 @@
-import { RouterProvider } from 'react-router-dom'
-import { router } from './router'
+import { RouterProvider } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import { router } from './router';
+import { Toast } from './components/shared/Toast';
 
 function App() {
-  return <RouterProvider router={router} />
+  return (
+    <AuthProvider>
+      <RouterProvider router={router} />
+      <Toast />
+    </AuthProvider>
+  );
 }
 
-export default App
+export default App;

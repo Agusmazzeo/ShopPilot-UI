@@ -54,7 +54,7 @@ export function SalesOrderTable({ orders, onView, onEdit, onDelete }: SalesOrder
             <TableRow key={order.id}>
               <TableCell className="font-medium">{order.orderNumber}</TableCell>
               <TableCell>
-                <span className="text-[--text-dark]">{order.customerId}</span>
+                <span className="text-(--text-dark)">{order.customerId}</span>
               </TableCell>
               <TableCell>
                 <StatusBadge status={order.status} />
@@ -63,7 +63,7 @@ export function SalesOrderTable({ orders, onView, onEdit, onDelete }: SalesOrder
                 {formatCurrency(order.totalAmount)}
               </TableCell>
               <TableCell>
-                <span className="text-[--text-medium]">{formatDate(order.createdAt)}</span>
+                <span className="text-(--text-medium)">{formatDate(order.createdAt)}</span>
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
@@ -88,7 +88,7 @@ export function SalesOrderTable({ orders, onView, onEdit, onDelete }: SalesOrder
                     size="sm"
                     onClick={() => onDelete(order.id)}
                     title="Delete order"
-                    className="text-[--danger] hover:text-[--danger]"
+                    className="text-(--danger) hover:text-(--danger)"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>

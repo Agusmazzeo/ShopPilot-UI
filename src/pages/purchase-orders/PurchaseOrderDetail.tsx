@@ -47,7 +47,7 @@ export default function PurchaseOrderDetail() {
     if (!clientId) return;
     try {
       const data = await purchaseOrderService.listItems(clientId, id!);
-      setItems(data.data);
+      setItems(data);
     } catch (error: any) {
       console.error('Failed to load order items:', error);
     }
@@ -93,7 +93,7 @@ export default function PurchaseOrderDetail() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-[--text-medium]">Loading...</p>
+          <p className="text-(--text-medium)">Loading...</p>
         </div>
       </div>
     );
@@ -118,8 +118,8 @@ export default function PurchaseOrderDetail() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-[--text-dark]">{order.poNumber}</h1>
-            <p className="text-[--text-medium]">Purchase Order</p>
+            <h1 className="text-2xl font-bold text-(--text-dark)">{order.poNumber}</h1>
+            <p className="text-(--text-medium)">Purchase Order</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -173,22 +173,22 @@ export default function PurchaseOrderDetail() {
             <div className="space-y-6">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                 <div>
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Status</h3>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Status</h3>
                   <PurchaseOrderStatusBadge status={order.status} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Supplier</h3>
-                  <p className="text-[--text-dark]">{order.supplierId}</p>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Supplier</h3>
+                  <p className="text-(--text-dark)">{order.supplierId}</p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Order Date</h3>
-                  <p className="text-[--text-dark]">
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Order Date</h3>
+                  <p className="text-(--text-dark)">
                     {new Date(order.orderDate).toLocaleDateString()}
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Total Amount</h3>
-                  <p className="text-[--text-dark] font-semibold text-lg">
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Total Amount</h3>
+                  <p className="text-(--text-dark) font-semibold text-lg">
                     {formatCurrency(order.totalAmount)}
                   </p>
                 </div>
@@ -196,8 +196,8 @@ export default function PurchaseOrderDetail() {
 
               {order.expectedDeliveryDate && (
                 <div className="border-t pt-6">
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Expected Delivery</h3>
-                  <p className="text-[--text-dark]">
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Expected Delivery</h3>
+                  <p className="text-(--text-dark)">
                     {new Date(order.expectedDeliveryDate).toLocaleDateString()}
                   </p>
                 </div>
@@ -205,8 +205,8 @@ export default function PurchaseOrderDetail() {
 
               {order.receivedDate && (
                 <div className="border-t pt-6">
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Received Date</h3>
-                  <p className="text-[--text-dark]">
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Received Date</h3>
+                  <p className="text-(--text-dark)">
                     {new Date(order.receivedDate).toLocaleDateString()}
                   </p>
                 </div>
@@ -214,8 +214,8 @@ export default function PurchaseOrderDetail() {
 
               {order.notes && (
                 <div className="border-t pt-6">
-                  <h3 className="text-sm font-medium text-[--text-medium] mb-2">Notes</h3>
-                  <p className="text-[--text-dark]">{order.notes}</p>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Notes</h3>
+                  <p className="text-(--text-dark)">{order.notes}</p>
                 </div>
               )}
             </div>
@@ -224,7 +224,7 @@ export default function PurchaseOrderDetail() {
 
         <TabsContent value="items">
           <Card className="p-6">
-            <h2 className="text-lg font-semibold text-[--text-dark] mb-6">Purchase Order Items</h2>
+            <h2 className="text-lg font-semibold text-(--text-dark) mb-6">Purchase Order Items</h2>
             <PurchaseOrderItemsTable items={items} readonly />
           </Card>
         </TabsContent>
