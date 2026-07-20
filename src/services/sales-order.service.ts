@@ -73,9 +73,14 @@ export const salesOrderService = {
     return response.data.data;
   },
 
-  fulfill: async (clientId: string, orderId: string): Promise<SalesOrder> => {
+  fulfill: async (
+    clientId: string,
+    orderId: string,
+    items: { itemId: string; quantityFulfilled: number }[]
+  ): Promise<SalesOrder> => {
     const response = await apiClient.post<{ data: SalesOrder }>(
-      `/api/v1/clients/${clientId}/sales-orders/${orderId}/fulfill`
+      `/api/v1/clients/${clientId}/sales-orders/${orderId}/fulfill`,
+      items
     );
     return response.data.data;
   },

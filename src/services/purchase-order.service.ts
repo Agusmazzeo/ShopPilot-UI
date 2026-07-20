@@ -76,9 +76,14 @@ export const purchaseOrderService = {
     return response.data.data;
   },
 
-  receive: async (clientId: string, orderId: string): Promise<PurchaseOrder> => {
+  receive: async (
+    clientId: string,
+    orderId: string,
+    items: { itemId: string; quantityReceived: number }[]
+  ): Promise<PurchaseOrder> => {
     const response = await apiClient.post<{ data: PurchaseOrder }>(
-      `/api/v1/clients/${clientId}/purchase-orders/${orderId}/receive`
+      `/api/v1/clients/${clientId}/purchase-orders/${orderId}/receive`,
+      items
     );
     return response.data.data;
   },

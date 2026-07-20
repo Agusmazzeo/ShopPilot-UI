@@ -13,17 +13,20 @@ import { Card } from '@/components/ui/card';
 import { Plus, Trash2, ArrowLeft } from 'lucide-react';
 import { supplierService } from '@/services/supplier.service';
 import { productService } from '@/services/product.service';
+import { shopService } from '@/services/shop.service';
 import { Supplier } from '@/models/supplier.model';
+import { Shop } from '@/models/shop.model';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const itemSchema = z.object({
   variantId: z.string().min(1, 'Variant ID is required'),
-  quantity: z.number().int().min(1, 'Quantity must be at least 1'),
+  quantityOrdered: z.number().int().min(1, 'Quantity must be at least 1'),
   unitPrice: z.number().min(0, 'Unit price must be positive'),
 });
 
 const purchaseOrderSchema = z.object({
   supplierId: z.string().min(1, 'Supplier ID is required'),
+  shopId: z.string().min(1, 'Shop is required'),
   items: z.array(itemSchema).min(1, 'At least one item is required'),
 });
 
@@ -36,6 +39,7 @@ export default function PurchaseOrderForm() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [shops, setShops] = useState<Shop[]>([]);
   const [variantOptions, setVariantOptions] = useState<{ id: string; label: string; price: number; cost?: number }[]>([]);
   const isEdit = !!id;
 
@@ -52,10 +56,11 @@ export default function PurchaseOrderForm() {
     resolver: zodResolver(purchaseOrderSchema),
     defaultValues: {
       supplierId: '',
+      shopId: '',
       items: [
         {
           variantId: '',
-          quantity: 1,
+          quantityOrdered: 1,
           unitPrice: 0,
         },
       ],
@@ -76,6 +81,12 @@ export default function PurchaseOrderForm() {
   useEffect(() => {
     if (clientId) {
       supplierService.list(clientId, 1, 100).then((result) => setSuppliers(result.data)).catch(() => {});
+    }
+  }, [clientId]);
+
+  useEffect(() => {
+    if (clientId) {
+      shopService.list(clientId, 1, 100).then((result) => setShops(result.data)).catch(() => {});
     }
   }, [clientId]);
 
@@ -110,11 +121,12 @@ export default function PurchaseOrderForm() {
       }
 
       setValue('supplierId', order.supplierId);
+      setValue('shopId', order.shopId ?? '');
       setValue(
         'items',
         order.items.map((item) => ({
           variantId: item.variantId,
-          quantity: item.quantity,
+          quantityOrdered: item.quantityOrdered,
           unitPrice: item.unitPrice,
         }))
       );
@@ -136,7 +148,20 @@ export default function PurchaseOrderForm() {
         });
         toast.success('Purchase order updated successfully');
       } else {
-        await purchaseOrderService.create(clientId, data);
+        const items = data.items.map((item) => ({
+          variantId: item.variantId,
+          quantityOrdered: item.quantityOrdered,
+          unitPrice: item.unitPrice,
+          totalPrice: item.quantityOrdered * item.unitPrice,
+        }));
+        const totalAmount = items.reduce((sum, item) => sum + item.totalPrice, 0);
+        await purchaseOrderService.create(clientId, {
+          supplierId: data.supplierId,
+          shopId: data.shopId,
+          orderDate: new Date().toISOString(),
+          totalAmount,
+          items,
+        });
         toast.success('Purchase order created successfully');
       }
       navigate('/purchase-orders');
@@ -151,7 +176,7 @@ export default function PurchaseOrderForm() {
   const handleAddItem = () => {
     append({
       variantId: '',
-      quantity: 1,
+      quantityOrdered: 1,
       unitPrice: 0,
     });
   };
@@ -165,9 +190,9 @@ export default function PurchaseOrderForm() {
   };
 
   const calculateItemTotal = (index: number) => {
-    const quantity = watch(`items.${index}.quantity`) || 0;
+    const quantityOrdered = watch(`items.${index}.quantityOrdered`) || 0;
     const unitPrice = watch(`items.${index}.unitPrice`) || 0;
-    return quantity * unitPrice;
+    return quantityOrdered * unitPrice;
   };
 
   const calculateGrandTotal = () => {
@@ -233,6 +258,28 @@ export default function PurchaseOrderForm() {
               </Select>
               {errors.supplierId && (
                 <p className="text-sm text-(--danger) mt-1">{errors.supplierId.message}</p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="shopId">Shop *</Label>
+              <Select
+                value={watch('shopId')}
+                onValueChange={(value) => setValue('shopId', value, { shouldValidate: true })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a shop" />
+                </SelectTrigger>
+                <SelectContent>
+                  {shops.map((shop) => (
+                    <SelectItem key={shop.id} value={shop.id}>
+                      {shop.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.shopId && (
+                <p className="text-sm text-(--danger) mt-1">{errors.shopId.message}</p>
               )}
             </div>
           </div>
@@ -301,17 +348,17 @@ export default function PurchaseOrderForm() {
                   </div>
 
                   <div>
-                    <Label htmlFor={`items.${index}.quantity`}>Quantity *</Label>
+                    <Label htmlFor={`items.${index}.quantityOrdered`}>Quantity *</Label>
                     <Input
-                      id={`items.${index}.quantity`}
+                      id={`items.${index}.quantityOrdered`}
                       type="number"
                       min="1"
-                      {...register(`items.${index}.quantity`, { valueAsNumber: true })}
+                      {...register(`items.${index}.quantityOrdered`, { valueAsNumber: true })}
                       placeholder="0"
                     />
-                    {errors.items?.[index]?.quantity && (
+                    {errors.items?.[index]?.quantityOrdered && (
                       <p className="text-sm text-(--danger) mt-1">
-                        {errors.items[index]?.quantity?.message}
+                        {errors.items[index]?.quantityOrdered?.message}
                       </p>
                     )}
                   </div>

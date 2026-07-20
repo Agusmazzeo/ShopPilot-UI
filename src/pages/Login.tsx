@@ -11,7 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Store } from 'lucide-react';
 
 const loginSchema = z.object({
-  username: z.string().min(1, 'Username is required'),
+  email: z.string().email('Valid email required'),
   password: z.string().min(1, 'Password is required'),
   clientSlug: z.string().optional(),
 });
@@ -53,16 +53,16 @@ export default function Login() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <Label htmlFor="username">Username</Label>
+            <Label htmlFor="email">Email</Label>
             <Input
-              id="username"
-              type="text"
-              {...register('username')}
-              placeholder="Enter your username"
+              id="email"
+              type="email"
+              {...register('email')}
+              placeholder="Enter your email"
               disabled={isSubmitting}
             />
-            {errors.username && (
-              <p className="text-sm text-(--danger) mt-1">{errors.username.message}</p>
+            {errors.email && (
+              <p className="text-sm text-(--danger) mt-1">{errors.email.message}</p>
             )}
           </div>
 

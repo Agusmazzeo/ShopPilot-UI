@@ -1,5 +1,5 @@
 export interface LoginRequest {
-  username: string;
+  email: string;
   password: string;
   clientSlug?: string;
 }
@@ -16,7 +16,7 @@ export interface User {
   username: string;
   firstName: string;
   lastName: string;
-  role: string;
+  roleName: string;
   permissions: string[];
   clientId?: string;
   shopId?: string;

@@ -10,6 +10,8 @@ import { productService } from '@/services/product.service';
 import { SalesOrder } from '@/models/sales-order.model';
 import { customerService } from '@/services/customer.service';
 import { Customer } from '@/models/customer.model';
+import { shopService } from '@/services/shop.service';
+import { Shop } from '@/models/shop.model';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,12 +22,13 @@ import { Plus, Trash2, ArrowLeft, Check, X, Package } from 'lucide-react';
 
 const itemSchema = z.object({
   variantId: z.string().min(1, 'Variant ID is required'),
-  quantity: z.number().int().min(1, 'Quantity must be at least 1'),
+  quantityOrdered: z.number().int().min(1, 'Quantity must be at least 1'),
   unitPrice: z.number().min(0, 'Unit price must be positive'),
 });
 
 const orderSchema = z.object({
   customerId: z.string().min(1, 'Customer is required'),
+  shopId: z.string().min(1, 'Shop is required'),
   items: z.array(itemSchema).min(1, 'At least one item is required'),
 });
 
@@ -38,6 +41,7 @@ export default function SalesOrderForm() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [shops, setShops] = useState<Shop[]>([]);
   const [variantOptions, setVariantOptions] = useState<{ id: string; label: string; price: number }[]>([]);
   const [order, setOrder] = useState<SalesOrder | null>(null);
   const isEdit = !!id;
@@ -55,10 +59,11 @@ export default function SalesOrderForm() {
     resolver: zodResolver(orderSchema),
     defaultValues: {
       customerId: '',
+      shopId: '',
       items: [
         {
           variantId: '',
-          quantity: 1,
+          quantityOrdered: 1,
           unitPrice: 0,
         },
       ],
@@ -86,6 +91,12 @@ export default function SalesOrderForm() {
 
   useEffect(() => {
     if (clientId) {
+      shopService.list(clientId, 1, 100).then((result) => setShops(result.data)).catch(() => {});
+    }
+  }, [clientId]);
+
+  useEffect(() => {
+    if (clientId) {
       productService.list(clientId, undefined, 1, 100).then((result) => {
         const options = result.data.flatMap((product) =>
           product.variants.map((v) => ({
@@ -107,11 +118,12 @@ export default function SalesOrderForm() {
       const orderData = await salesOrderService.get(clientId, id);
       setOrder(orderData);
       setValue('customerId', orderData.customerId);
+      setValue('shopId', (orderData as any).shopId ?? '');
       setValue(
         'items',
         orderData.items.map((item) => ({
           variantId: item.variantId,
-          quantity: item.quantity,
+          quantityOrdered: item.quantityOrdered,
           unitPrice: item.unitPrice,
         }))
       );
@@ -128,12 +140,28 @@ export default function SalesOrderForm() {
 
     try {
       if (isEdit && id) {
-        await salesOrderService.update(clientId, id, {
-          customerId: data.customerId,
-        });
+        await salesOrderService.update(clientId, id, {});
         toast.success('Sales order updated successfully');
       } else {
-        await salesOrderService.create(clientId, data);
+        const itemsWithTotals = data.items.map((item) => ({
+          variantId: item.variantId,
+          quantityOrdered: item.quantityOrdered,
+          unitPrice: item.unitPrice,
+          totalPrice: item.quantityOrdered * item.unitPrice,
+        }));
+        const subtotal = itemsWithTotals.reduce((sum, item) => sum + item.totalPrice, 0);
+        const taxAmount = 0;
+        const totalAmount = subtotal + taxAmount;
+
+        await salesOrderService.create(clientId, {
+          customerId: data.customerId,
+          shopId: data.shopId,
+          orderDate: new Date().toISOString(),
+          subtotal,
+          taxAmount,
+          totalAmount,
+          items: itemsWithTotals,
+        });
         toast.success('Sales order created successfully');
       }
       navigate('/sales-orders');
@@ -148,7 +176,7 @@ export default function SalesOrderForm() {
   const handleAddItem = () => {
     append({
       variantId: '',
-      quantity: 1,
+      quantityOrdered: 1,
       unitPrice: 0,
     });
   };
@@ -192,7 +220,7 @@ export default function SalesOrderForm() {
     if (!confirm('Mark this order as fulfilled?')) return;
 
     try {
-      const updated = await salesOrderService.fulfill(clientId, id);
+      const updated = await salesOrderService.fulfill(clientId, id, []);
       setOrder(updated);
       toast.success('Order fulfilled successfully');
     } catch (error: any) {
@@ -202,7 +230,7 @@ export default function SalesOrderForm() {
 
   const calculateTotal = () => {
     return items.reduce((sum, item) => {
-      const itemTotal = item.quantity * item.unitPrice;
+      const itemTotal = item.quantityOrdered * item.unitPrice;
       return sum + itemTotal;
     }, 0);
   };
@@ -273,7 +301,7 @@ export default function SalesOrderForm() {
         <Card className="p-6">
           <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Order Information</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
+            <div>
               <Label htmlFor="customerId">Customer *</Label>
               <Select
                 value={watch('customerId')}
@@ -293,6 +321,29 @@ export default function SalesOrderForm() {
               </Select>
               {errors.customerId && (
                 <p className="text-sm text-(--danger) mt-1">{errors.customerId.message}</p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="shopId">Shop *</Label>
+              <Select
+                value={watch('shopId')}
+                onValueChange={(value) => setValue('shopId', value, { shouldValidate: true })}
+                disabled={isEdit}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a shop" />
+                </SelectTrigger>
+                <SelectContent>
+                  {shops.map((shop) => (
+                    <SelectItem key={shop.id} value={shop.id}>
+                      {shop.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.shopId && (
+                <p className="text-sm text-(--danger) mt-1">{errors.shopId.message}</p>
               )}
             </div>
           </div>
@@ -361,16 +412,16 @@ export default function SalesOrderForm() {
                   </div>
 
                   <div>
-                    <Label htmlFor={`items.${index}.quantity`}>Quantity *</Label>
+                    <Label htmlFor={`items.${index}.quantityOrdered`}>Quantity *</Label>
                     <Input
-                      id={`items.${index}.quantity`}
+                      id={`items.${index}.quantityOrdered`}
                       type="number"
-                      {...register(`items.${index}.quantity`, { valueAsNumber: true })}
+                      {...register(`items.${index}.quantityOrdered`, { valueAsNumber: true })}
                       placeholder="1"
                     />
-                    {errors.items?.[index]?.quantity && (
+                    {errors.items?.[index]?.quantityOrdered && (
                       <p className="text-sm text-(--danger) mt-1">
-                        {errors.items[index]?.quantity?.message}
+                        {errors.items[index]?.quantityOrdered?.message}
                       </p>
                     )}
                   </div>
@@ -396,7 +447,7 @@ export default function SalesOrderForm() {
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-(--text-medium)">Item Total:</span>
                     <span className="font-medium text-(--text-dark)">
-                      {formatCurrency(items[index].quantity * items[index].unitPrice)}
+                      {formatCurrency(items[index].quantityOrdered * items[index].unitPrice)}
                     </span>
                   </div>
                 </div>

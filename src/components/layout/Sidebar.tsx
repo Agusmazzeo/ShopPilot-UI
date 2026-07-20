@@ -38,7 +38,7 @@ const bottomNavigation = [
 export function Sidebar() {
   const location = useLocation();
   const { user } = useAuth();
-  const isPlatformAdmin = user?.role === 'platform_admin';
+  const isPlatformAdmin = user != null && !user.clientId;
 
   return (
     <div className="flex h-full w-64 flex-col bg-(--bg-surface) border-r border-(--border-color)">

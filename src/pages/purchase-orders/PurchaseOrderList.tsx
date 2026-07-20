@@ -94,7 +94,7 @@ export default function PurchaseOrderList() {
     if (!confirm('Are you sure you want to mark this purchase order as received?')) return;
 
     try {
-      await purchaseOrderService.receive(clientId, orderId);
+      await purchaseOrderService.receive(clientId, orderId, []);
       toast.success('Purchase order marked as received');
       loadPurchaseOrders();
     } catch (error: any) {

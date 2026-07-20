@@ -4,6 +4,7 @@ export interface PurchaseOrder {
   id: string;
   clientId: string;
   supplierId: string;
+  shopId?: string;
   orderNumber: string;
   poNumber: string;
   status: PurchaseOrderStatus;
@@ -32,13 +33,18 @@ export interface PurchaseOrderItem {
 
 export interface CreatePurchaseOrderRequest {
   supplierId: string;
+  shopId: string;
+  orderDate: string;
+  totalAmount: number;
+  notes?: string;
   items: CreatePurchaseOrderItemRequest[];
 }
 
 export interface CreatePurchaseOrderItemRequest {
   variantId: string;
-  quantity: number;
+  quantityOrdered: number;
   unitPrice: number;
+  totalPrice: number;
 }
 
 export interface UpdatePurchaseOrderRequest {

@@ -136,7 +136,7 @@ export default function Settings() {
                 </h2>
                 <p className="text-(--text-medium)">{user?.email}</p>
                 <p className="text-sm text-(--text-light) mt-1">
-                  Role: <span className="font-medium">{user?.role}</span>
+                  Role: <span className="font-medium">{user?.roleName}</span>
                 </p>
               </div>
             </div>

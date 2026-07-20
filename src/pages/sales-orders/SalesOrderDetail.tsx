@@ -93,7 +93,11 @@ export default function SalesOrderDetail() {
     if (!confirm('Mark this order as fulfilled?')) return;
     try {
       setActionLoading(true);
-      const updated = await salesOrderService.fulfill(clientId, order.id);
+      const payload = items.map(item => ({
+        itemId: item.id,
+        quantityFulfilled: item.quantityOrdered,
+      }));
+      const updated = await salesOrderService.fulfill(clientId, order.id, payload);
       setOrder(updated);
       toast.success('Order fulfilled successfully');
     } catch (error: any) {

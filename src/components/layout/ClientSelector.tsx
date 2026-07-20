@@ -11,8 +11,7 @@ export function ClientSelector() {
   const { setActiveClient } = useAuthStore();
   const [clients, setClients] = useState<Client[]>([]);
 
-  const isPlatformAdmin =
-    user?.role === 'platform_admin' || user?.role === 'super_admin';
+  const isPlatformAdmin = user != null && !user.clientId;
 
   useEffect(() => {
     if (isPlatformAdmin) {

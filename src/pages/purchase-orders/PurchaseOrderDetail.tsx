@@ -84,8 +84,21 @@ export default function PurchaseOrderDetail() {
 
   const handleReceive = async () => {
     if (!clientId || !order) return;
-    // In a real implementation, this would show a dialog to select quantities to receive
-    toast.info('Receive workflow', 'This would open a dialog to receive items');
+    if (!confirm('Receive all items at ordered quantities?')) return;
+    try {
+      setActionLoading(true);
+      const payload = items.map(item => ({
+        itemId: item.id,
+        quantityReceived: item.quantityOrdered,
+      }));
+      const updated = await purchaseOrderService.receive(clientId, order.id, payload);
+      setOrder(updated);
+      toast.success('Items received successfully');
+    } catch (error: any) {
+      toast.error('Failed to receive items', error.response?.data?.message);
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   if (loading || !order) {

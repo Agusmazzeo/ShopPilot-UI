@@ -33,16 +33,22 @@ export interface SalesOrderItem {
 
 export interface CreateSalesOrderRequest {
   customerId: string;
+  shopId: string;
+  orderDate: string;       // ISO string
+  subtotal: number;
+  taxAmount: number;
+  totalAmount: number;
+  notes?: string;
   items: CreateSalesOrderItemRequest[];
 }
 
 export interface CreateSalesOrderItemRequest {
   variantId: string;
-  quantity: number;
+  quantityOrdered: number;  // was: quantity
   unitPrice: number;
+  totalPrice: number;       // = quantityOrdered * unitPrice
 }
 
 export interface UpdateSalesOrderRequest {
-  customerId?: string;
-  status?: string;
+  notes?: string;
 }

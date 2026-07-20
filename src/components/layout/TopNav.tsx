@@ -42,7 +42,7 @@ export function TopNav() {
                 <p className="text-sm font-medium text-(--text-dark)">
                   {user?.firstName} {user?.lastName}
                 </p>
-                <p className="text-xs text-(--text-medium)">{user?.role}</p>
+                <p className="text-xs text-(--text-medium)">{user?.roleName}</p>
               </div>
             </Button>
           </DropdownMenuTrigger>
