@@ -12,8 +12,8 @@ export const customerService = {
     pageSize: number = 20
   ): Promise<{ data: Customer[]; total: number }> => {
     const params: Record<string, any> = {
-      page,
-      page_size: pageSize,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
     };
 
     const response = await apiClient.get<{ data: Customer[]; meta: { total: number } }>(
@@ -21,7 +21,7 @@ export const customerService = {
       { params }
     );
     return {
-      data: response.data.data,
+      data: response.data.data ?? [],
       total: response.data.meta.total,
     };
   },
@@ -68,8 +68,8 @@ export const customerService = {
       {
         params: {
           q: query,
-          page,
-          page_size: pageSize,
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
         },
       }
     );

@@ -14,17 +14,17 @@ export const userService = {
       pageSize: number = 20
     ): Promise<{ data: PlatformUser[]; total: number }> => {
       const params: Record<string, any> = {
-        page,
-        page_size: pageSize,
+        limit: pageSize,
+        offset: (page - 1) * pageSize,
       };
 
-      const response = await apiClient.get<{ data: PlatformUser[]; meta: { total: number } }>(
-        '/api/v1/platform/users',
-        { params }
-      );
+      const response = await apiClient.get<{
+        data: PlatformUser[];
+        meta: { total: number };
+      }>('/api/v1/platform/users', { params });
       return {
-        data: response.data.data,
-        total: response.data.meta.total,
+        data: response.data.data ?? [],
+        total: response.data.meta.total ?? 0,
       };
     },
 
@@ -65,89 +65,71 @@ export const userService = {
         {
           params: {
             q: query,
-            page,
-            page_size: pageSize,
+            limit: pageSize,
+            offset: (page - 1) * pageSize,
           },
         }
       );
       return {
-        data: response.data.data,
+        data: response.data.data ?? [],
         total: response.data.meta.total,
       };
     },
   },
 
   // Client Users
+  // Note: JWT provides clientId to the API, so URLs do not include clientId
   client: {
     list: async (
       clientId: string,
       page: number = 1,
       pageSize: number = 20
     ): Promise<{ data: ClientUser[]; total: number }> => {
-      const params: Record<string, any> = {
-        page,
-        page_size: pageSize,
-      };
-
       const response = await apiClient.get<{ data: ClientUser[]; meta: { total: number } }>(
-        `/api/v1/clients/${clientId}/users`,
-        { params }
+        `/api/v1/users`,
+        { params: { limit: pageSize, offset: (page - 1) * pageSize, ...(clientId ? { client_id: clientId } : {}) } }
       );
       return {
-        data: response.data.data,
+        data: response.data.data ?? [],
         total: response.data.meta.total,
       };
     },
 
-    get: async (clientId: string, userId: string): Promise<ClientUser> => {
-      const response = await apiClient.get<{ data: ClientUser }>(
-        `/api/v1/clients/${clientId}/users/${userId}`
-      );
+    get: async (_clientId: string, userId: string): Promise<ClientUser> => {
+      const response = await apiClient.get<{ data: ClientUser }>(`/api/v1/users/${userId}`);
       return response.data.data;
     },
 
-    create: async (clientId: string, data: CreateUserRequest): Promise<ClientUser> => {
-      const response = await apiClient.post<{ data: ClientUser }>(
-        `/api/v1/clients/${clientId}/users`,
-        data
-      );
+    create: async (_clientId: string, data: CreateUserRequest): Promise<ClientUser> => {
+      const response = await apiClient.post<{ data: ClientUser }>(`/api/v1/users`, data);
       return response.data.data;
     },
 
     update: async (
-      clientId: string,
+      _clientId: string,
       userId: string,
       data: UpdateUserRequest
     ): Promise<ClientUser> => {
-      const response = await apiClient.put<{ data: ClientUser }>(
-        `/api/v1/clients/${clientId}/users/${userId}`,
-        data
-      );
+      const response = await apiClient.put<{ data: ClientUser }>(`/api/v1/users/${userId}`, data);
       return response.data.data;
     },
 
-    delete: async (clientId: string, userId: string): Promise<void> => {
-      await apiClient.delete(`/api/v1/clients/${clientId}/users/${userId}`);
+    delete: async (_clientId: string, userId: string): Promise<void> => {
+      await apiClient.delete(`/api/v1/users/${userId}`);
     },
 
     search: async (
-      clientId: string,
+      _clientId: string,
       query: string,
       page: number = 1,
       pageSize: number = 20
     ): Promise<{ data: ClientUser[]; total: number }> => {
       const response = await apiClient.get<{ data: ClientUser[]; meta: { total: number } }>(
-        `/api/v1/clients/${clientId}/users/search`,
-        {
-          params: {
-            q: query,
-            page,
-            page_size: pageSize,
-          },
-        }
+        `/api/v1/users/search`,
+        { params: { q: query, limit: pageSize, offset: (page - 1) * pageSize } }
       );
       return {
-        data: response.data.data,
+        data: response.data.data ?? [],
         total: response.data.meta.total,
       };
     },

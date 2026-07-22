@@ -9,9 +9,10 @@ import { PurchaseOrderList, PurchaseOrderForm, PurchaseOrderDetail } from './pag
 import { InventoryList } from './pages/inventory';
 import { CustomerList, CustomerForm } from './pages/customers';
 import { SupplierList, SupplierForm } from './pages/suppliers';
-import { ClientList, ClientForm } from './pages/clients';
+import { ClientList, ClientForm, ClientDetail } from './pages/clients';
 import { Settings } from './pages/settings';
 import { ShopList, ShopForm } from './pages/shops';
+import MyShopList from './pages/shops/MyShopList';
 import { UserList, UserForm } from './pages/users';
 
 export const router = createBrowserRouter([
@@ -93,6 +94,10 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        path: 'my-shops',
+        element: <MyShopList />,
+      },
+      {
         path: 'users',
         children: [
           { index: true, element: <UserList /> },
@@ -105,6 +110,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <ClientList /> },
           { path: 'new', element: <ClientForm /> },
+          { path: ':id', element: <ClientDetail /> },
           { path: ':id/edit', element: <ClientForm /> },
         ],
       },

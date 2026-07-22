@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAuthStore } from '@/stores/auth.store';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -8,8 +9,10 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading } = useAuth();
+  const hasHydrated = useAuthStore.persist.hasHydrated();
 
-  if (isLoading) {
+  // Wait for Zustand persistence to rehydrate from localStorage before deciding
+  if (!hasHydrated || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">

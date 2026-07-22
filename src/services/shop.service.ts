@@ -13,13 +13,23 @@ export const shopService = {
     pageSize: number = 20
   ): Promise<{ data: Shop[]; total: number }> => {
     const params: Record<string, any> = {
-      page,
-      page_size: pageSize,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
     };
 
     const response = await apiClient.get<{ data: Shop[]; meta: { total: number } }>(
       `/api/v1/clients/${clientId}/shops`,
       { params }
+    );
+    return {
+      data: response.data.data ?? [],
+      total: response.data.meta.total,
+    };
+  },
+
+  listMine: async (clientId: string): Promise<{ data: Shop[]; total: number }> => {
+    const response = await apiClient.get<{ data: Shop[]; meta: { total: number } }>(
+      `/api/v1/clients/${clientId}/shops/mine`
     );
     return {
       data: response.data.data,

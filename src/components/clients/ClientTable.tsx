@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Eye, Pencil, Trash2, Mail, Phone, CheckCircle, XCircle } from 'lucide-react';
+import { Pencil, Trash2, Mail, Phone, CheckCircle, XCircle } from 'lucide-react';
 
 interface ClientTableProps {
   clients: Client[];
@@ -43,11 +43,13 @@ export function ClientTable({
         </TableHeader>
         <TableBody>
           {clients.map((client) => (
-            <TableRow key={client.id}>
+            <TableRow
+              key={client.id}
+              className="cursor-pointer hover:bg-muted/50"
+              onClick={() => onView(client.id)}
+            >
               <TableCell>
-                <div>
-                  <p className="font-medium text-(--text-dark)">{client.name}</p>
-                </div>
+                <p className="font-medium text-(--text-dark)">{client.name}</p>
               </TableCell>
               <TableCell>
                 <code className="text-sm bg-(--accent-light) px-2 py-1 rounded">
@@ -56,25 +58,25 @@ export function ClientTable({
               </TableCell>
               <TableCell>
                 <div className="space-y-1">
-                  {client.email && (
+                  {client.contactEmail && (
                     <div className="flex items-center gap-2 text-sm text-(--text-medium)">
                       <Mail className="h-3 w-3" />
-                      <span>{client.email}</span>
+                      <span>{client.contactEmail}</span>
                     </div>
                   )}
-                  {client.phone && (
+                  {client.contactPhone && (
                     <div className="flex items-center gap-2 text-sm text-(--text-medium)">
                       <Phone className="h-3 w-3" />
-                      <span>{client.phone}</span>
+                      <span>{client.contactPhone}</span>
                     </div>
                   )}
-                  {!client.email && !client.phone && (
+                  {!client.contactEmail && !client.contactPhone && (
                     <span className="text-sm text-(--text-light)">-</span>
                   )}
                 </div>
               </TableCell>
               <TableCell>
-                <Badge variant={client.isActive ? 'default' : 'secondary'}>
+                <Badge variant={client.isActive ? 'success' : 'secondary'}>
                   {client.isActive ? 'Active' : 'Inactive'}
                 </Badge>
               </TableCell>
@@ -83,15 +85,7 @@ export function ClientTable({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => onView(client.id)}
-                    title="View details"
-                  >
-                    <Eye className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onEdit(client.id)}
+                    onClick={(e) => { e.stopPropagation(); onEdit(client.id); }}
                     title="Edit client"
                   >
                     <Pencil className="h-4 w-4" />
@@ -100,7 +94,7 @@ export function ClientTable({
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => onDeactivate(client.id)}
+                      onClick={(e) => { e.stopPropagation(); onDeactivate(client.id); }}
                       title="Deactivate client"
                       className="text-(--warning) hover:text-(--warning)"
                     >
@@ -110,7 +104,7 @@ export function ClientTable({
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => onActivate(client.id)}
+                      onClick={(e) => { e.stopPropagation(); onActivate(client.id); }}
                       title="Activate client"
                       className="text-(--success) hover:text-(--success)"
                     >
@@ -120,7 +114,7 @@ export function ClientTable({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => onDelete(client.id)}
+                    onClick={(e) => { e.stopPropagation(); onDelete(client.id); }}
                     title="Delete client"
                     className="text-(--danger) hover:text-(--danger)"
                   >

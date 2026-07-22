@@ -17,13 +17,13 @@ export const purchaseOrderService = {
       `/api/v1/clients/${clientId}/purchase-orders`,
       {
         params: {
-          page,
-          page_size: pageSize,
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
         },
       }
     );
     return {
-      data: response.data.data,
+      data: response.data.data ?? [],
       total: response.data.meta.total,
     };
   },

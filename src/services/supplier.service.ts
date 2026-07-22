@@ -12,8 +12,8 @@ export const supplierService = {
     pageSize: number = 20
   ): Promise<{ data: Supplier[]; total: number }> => {
     const params: Record<string, any> = {
-      page,
-      page_size: pageSize,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
     };
 
     const response = await apiClient.get<{ data: Supplier[]; meta: { total: number } }>(
@@ -21,7 +21,7 @@ export const supplierService = {
       { params }
     );
     return {
-      data: response.data.data,
+      data: response.data.data ?? [],
       total: response.data.meta.total,
     };
   },

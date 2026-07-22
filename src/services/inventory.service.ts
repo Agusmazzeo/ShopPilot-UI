@@ -55,12 +55,12 @@ export const inventoryService = {
       meta: { total: number };
     }>(`/api/v1/clients/${clientId}/variants/${variantId}/movements`, {
       params: {
-        page,
-        page_size: pageSize,
+        limit: pageSize,
+        offset: (page - 1) * pageSize,
       },
     });
     return {
-      data: response.data.data,
+      data: response.data.data ?? [],
       total: response.data.meta.total,
     };
   },
@@ -111,12 +111,12 @@ export const inventoryService = {
       meta: { total: number };
     }>(`/api/v1/clients/${clientId}/shops/${shopId}/low-stock`, {
       params: {
-        page,
-        page_size: pageSize,
+        limit: pageSize,
+        offset: (page - 1) * pageSize,
       },
     });
     return {
-      data: response.data.data,
+      data: response.data.data ?? [],
       total: response.data.meta.total,
     };
   },
