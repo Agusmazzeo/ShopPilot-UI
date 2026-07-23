@@ -3,11 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { userService } from '@/services/user.service';
+import { clientService } from '@/services/client.service';
 import { PlatformUser, ClientUser } from '@/models/user.model';
+import { Client } from '@/models/client.model';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { UserTable } from '@/components/users/UserTable';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Users, Plus, Search } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -21,27 +24,43 @@ export default function UserList() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [activeTab, setActiveTab] = useState<'client' | 'platform'>('client');
+  const [clients, setClients] = useState<Client[]>([]);
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(user?.clientId ?? null);
   const pageSize = 20;
 
-  const clientId = user?.clientId;
-  const isPlatformAdmin = user?.role === 'platform_admin' || user?.role === 'super_admin';
+  const isPlatformRole = user?.roleName === 'super_admin' || user?.roleName === 'client_manager';
+
+  // Sync selectedClientId when the global ClientSelector changes
+  useEffect(() => {
+    setSelectedClientId(user?.clientId ?? null);
+  }, [user?.clientId]);
+
+  // Load the client list for the picker (platform admins only)
+  useEffect(() => {
+    if (isPlatformRole) {
+      clientService.list(1, 200).then((r) => setClients(r.data)).catch(() => {});
+    }
+  }, [isPlatformRole]);
 
   useEffect(() => {
     loadUsers();
-  }, [clientId, page, activeTab]);
+  }, [selectedClientId, page, activeTab]);
 
   const loadUsers = async () => {
     try {
       setLoading(true);
 
-      if (activeTab === 'platform' && isPlatformAdmin) {
+      if (activeTab === 'platform' && isPlatformRole) {
         const result = await userService.platform.list(page, pageSize);
         setUsers(result.data);
         setTotal(result.total);
-      } else if (clientId) {
-        const result = await userService.client.list(clientId, page, pageSize);
+      } else if (activeTab === 'client' && selectedClientId) {
+        const result = await userService.client.list(selectedClientId, page, pageSize);
         setUsers(result.data);
         setTotal(result.total);
+      } else {
+        setUsers([]);
+        setTotal(0);
       }
     } catch (error: any) {
       toast.error('Failed to load users', error.response?.data?.message);
@@ -59,12 +78,12 @@ export default function UserList() {
     try {
       setLoading(true);
 
-      if (activeTab === 'platform' && isPlatformAdmin) {
+      if (activeTab === 'platform' && isPlatformRole) {
         const result = await userService.platform.search(searchQuery, page, pageSize);
         setUsers(result.data);
         setTotal(result.total);
-      } else if (clientId) {
-        const result = await userService.client.search(clientId, searchQuery, page, pageSize);
+      } else if (activeTab === 'client' && selectedClientId) {
+        const result = await userService.client.search(selectedClientId, searchQuery, page, pageSize);
         setUsers(result.data);
         setTotal(result.total);
       }
@@ -79,10 +98,10 @@ export default function UserList() {
     if (!confirm('Are you sure you want to delete this user?')) return;
 
     try {
-      if (activeTab === 'platform' && isPlatformAdmin) {
+      if (activeTab === 'platform' && isPlatformRole) {
         await userService.platform.delete(userId);
-      } else if (clientId) {
-        await userService.client.delete(clientId, userId);
+      } else if (selectedClientId) {
+        await userService.client.delete(selectedClientId, userId);
       }
 
       toast.success('User deleted successfully');
@@ -201,15 +220,37 @@ export default function UserList() {
         </div>
       </Card>
 
-      {isPlatformAdmin ? (
-        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'client' | 'platform')}>
+      {isPlatformRole ? (
+        <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v as 'client' | 'platform'); setPage(1); }}>
           <TabsList className="grid w-full max-w-md grid-cols-2">
             <TabsTrigger value="client">Client Users</TabsTrigger>
             <TabsTrigger value="platform">Platform Users</TabsTrigger>
           </TabsList>
 
           <TabsContent value="client" className="space-y-4">
-            {renderUserContent()}
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-(--text-medium) shrink-0">Client:</span>
+              <Select
+                value={selectedClientId ?? ''}
+                onValueChange={(v) => { setSelectedClientId(v); setPage(1); }}
+              >
+                <SelectTrigger className="w-64 h-8">
+                  <SelectValue placeholder="Select a client..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {clients.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {selectedClientId ? renderUserContent() : (
+              <Card className="p-12 text-center">
+                <Users className="h-10 w-10 text-(--text-light) mx-auto mb-3" />
+                <p className="font-medium text-(--text-dark)">Select a client</p>
+                <p className="text-sm text-(--text-medium) mt-1">Choose a client above to view its users.</p>
+              </Card>
+            )}
           </TabsContent>
 
           <TabsContent value="platform" className="space-y-4">

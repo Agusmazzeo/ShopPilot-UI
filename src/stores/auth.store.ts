@@ -10,7 +10,7 @@ interface AuthState {
   isLoading: boolean;
 
   setAuth: (user: User, token: string, refreshToken: string) => void;
-  setActiveClient: (clientId: string) => void;
+  setActiveClient: (clientId: string | null) => void;
   logout: () => void;
   setLoading: (loading: boolean) => void;
 }
@@ -34,7 +34,7 @@ export const useAuthStore = create<AuthState>()(
 
       setActiveClient: (clientId) =>
         set((state) => ({
-          user: state.user ? { ...state.user, clientId } : state.user,
+          user: state.user ? { ...state.user, clientId: clientId ?? null } : state.user,
         })),
 
       logout: () =>
