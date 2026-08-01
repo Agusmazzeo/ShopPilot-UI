@@ -78,16 +78,12 @@ export default function UserForm() {
     try {
       setLoading(true);
       let userData;
-      if (isPlatform) {
-        try {
-          userData = await userService.platform.get(id);
-        } catch {
-          if (selectedClientId) {
-            userData = await userService.client.get(selectedClientId, id);
-          }
-        }
-      } else if (selectedClientId) {
+      if (selectedClientId) {
+        // Client user — always use the client endpoint regardless of who is editing
         userData = await userService.client.get(selectedClientId, id);
+      } else if (isPlatform) {
+        // Platform user being edited by a platform admin
+        userData = await userService.platform.get(id);
       }
 
       if (userData) {
