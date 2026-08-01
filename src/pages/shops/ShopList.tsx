@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { canManageShops } from '@/lib/roles';
 import { useToast } from '@/hooks/useToast';
 import { shopService } from '@/services/shop.service';
 import { Shop } from '@/models/shop.model';
@@ -22,6 +23,7 @@ export default function ShopList() {
   const pageSize = 20;
 
   const clientId = user?.clientId;
+  const canManage = canManageShops(user);
 
   useEffect(() => {
     if (clientId) {
@@ -87,10 +89,12 @@ export default function ShopList() {
           <h1 className="text-2xl font-bold text-(--text-dark)">Shops</h1>
           <p className="text-(--text-medium)">Manage your shop locations</p>
         </div>
-        <Button onClick={() => navigate('/shops/new')} className="gap-2">
-          <Plus className="h-4 w-4" />
-          New Shop
-        </Button>
+        {canManage && (
+          <Button onClick={() => navigate('/shops/new')} className="gap-2">
+            <Plus className="h-4 w-4" />
+            New Shop
+          </Button>
+        )}
       </div>
 
       <Card className="p-4">
@@ -141,8 +145,8 @@ export default function ShopList() {
           <ShopTable
             shops={shops}
             onView={handleView}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
+            onEdit={canManage ? handleEdit : undefined}
+            onDelete={canManage ? handleDelete : undefined}
           />
 
           {total > pageSize && (

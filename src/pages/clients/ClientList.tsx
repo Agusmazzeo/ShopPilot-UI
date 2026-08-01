@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { isPlatformUser } from '@/lib/roles';
 import { useToast } from '@/hooks/useToast';
 import { clientService } from '@/services/client.service';
 import { Client } from '@/models/client.model';
@@ -21,7 +22,7 @@ export default function ClientList() {
 
   // Only allow platform admins to access this page
   useEffect(() => {
-    if (user && user.role !== 'platform_admin') {
+    if (user && !isPlatformUser(user)) {
       toast.error('Access denied', 'Only platform administrators can manage clients');
       navigate('/dashboard');
     }

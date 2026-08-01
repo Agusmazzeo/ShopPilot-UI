@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Eye, Pencil, Trash2, Mail, Phone, Shield } from 'lucide-react';
+import { Eye, Pencil, Trash2, Mail, Phone } from 'lucide-react';
 
 interface UserTableProps {
   users: (PlatformUser | ClientUser)[];
@@ -19,9 +19,22 @@ interface UserTableProps {
   onDelete: (userId: string) => void;
 }
 
+function getStatusLabel(user: PlatformUser | ClientUser): string {
+  if ('status' in user && user.status) return user.status;
+  if ('user_status_id' in user) {
+    const map: Record<number, string> = { 1: 'active', 2: 'inactive', 3: 'suspended' };
+    return map[user.user_status_id] ?? 'unknown';
+  }
+  return 'unknown';
+}
+
+function getDisplayName(user: PlatformUser | ClientUser): string {
+  return `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim() || user.username;
+}
+
 export function UserTable({ users, onView, onEdit, onDelete }: UserTableProps) {
   const getStatusVariant = (status: string) => {
-    switch (status.toLowerCase()) {
+    switch (status) {
       case 'active':
         return 'default';
       case 'inactive':
@@ -51,9 +64,7 @@ export function UserTable({ users, onView, onEdit, onDelete }: UserTableProps) {
             <TableRow key={user.id}>
               <TableCell>
                 <div>
-                  <p className="font-medium text-(--text-dark)">
-                    {user.firstName} {user.lastName}
-                  </p>
+                  <p className="font-medium text-(--text-dark)">{getDisplayName(user)}</p>
                 </div>
               </TableCell>
               <TableCell>
@@ -79,23 +90,12 @@ export function UserTable({ users, onView, onEdit, onDelete }: UserTableProps) {
                 </div>
               </TableCell>
               <TableCell>
-                <div className="flex flex-wrap gap-1">
-                  {user.roles && user.roles.length > 0 ? (
-                    user.roles.map((role) => (
-                      <Badge key={role} variant="outline" className="text-xs">
-                        <Shield className="h-3 w-3 mr-1" />
-                        {role}
-                      </Badge>
-                    ))
-                  ) : (
-                    <span className="text-sm text-(--text-light)">No roles</span>
-                  )}
-                </div>
+                <span className="text-sm text-(--text-light)">-</span>
               </TableCell>
               <TableCell>
-                <Badge variant={getStatusVariant(user.status)}>
-                  {user.status}
-                </Badge>
+                {(() => { const s = getStatusLabel(user); return (
+                  <Badge variant={getStatusVariant(s)}>{s}</Badge>
+                ); })()}
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">

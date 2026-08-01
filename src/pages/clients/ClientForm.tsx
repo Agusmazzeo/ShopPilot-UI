@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
+import { isPlatformUser } from '@/lib/roles';
 import { clientService } from '@/services/client.service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,8 +15,8 @@ import { ArrowLeft } from 'lucide-react';
 
 const clientSchema = z.object({
   name: z.string().min(1, 'Client name is required'),
-  email: z.string().email('Invalid email address').optional().or(z.literal('')),
-  phone: z.string().optional(),
+  contactEmail: z.string().email('Invalid email address').min(1, 'Email is required'),
+  contactPhone: z.string().optional(),
 });
 
 type ClientFormData = z.infer<typeof clientSchema>;
@@ -28,9 +29,9 @@ export default function ClientForm() {
   const [loading, setLoading] = useState(false);
   const isEdit = !!id;
 
-  // Only allow platform admins to access this page
+  // Only allow platform users to access this page
   useEffect(() => {
-    if (user && user.role !== 'platform_admin') {
+    if (user && !isPlatformUser(user)) {
       toast.error('Access denied', 'Only platform administrators can manage clients');
       navigate('/dashboard');
     }
@@ -45,9 +46,9 @@ export default function ClientForm() {
     resolver: zodResolver(clientSchema),
     defaultValues: {
       name: '',
-      email: '',
-      phone: '',
-    },
+      contactEmail: '',
+      contactPhone: '',
+    } as ClientFormData,
   });
 
   useEffect(() => {
@@ -63,8 +64,8 @@ export default function ClientForm() {
       setLoading(true);
       const client = await clientService.get(id);
       setValue('name', client.name);
-      setValue('email', client.email || '');
-      setValue('phone', client.phone || '');
+      setValue('contactEmail', client.contactEmail || '');
+      setValue('contactPhone', client.contactPhone || '');
     } catch (error: any) {
       toast.error('Failed to load client', error.response?.data?.message);
       navigate('/clients');
@@ -78,15 +79,16 @@ export default function ClientForm() {
       if (isEdit && id) {
         await clientService.update(id, {
           name: data.name,
-          email: data.email || undefined,
-          phone: data.phone || undefined,
+          contactEmail: data.contactEmail || undefined,
+          contactPhone: data.contactPhone || undefined,
         });
         toast.success('Client updated successfully');
       } else {
         await clientService.create({
           name: data.name,
-          email: data.email || undefined,
-          phone: data.phone || undefined,
+          slug: data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+          contactEmail: data.contactEmail,
+          contactPhone: data.contactPhone || undefined,
         });
         toast.success('Client created successfully');
       }
@@ -142,23 +144,23 @@ export default function ClientForm() {
             </div>
 
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="contactEmail">Email</Label>
               <Input
-                id="email"
+                id="contactEmail"
                 type="email"
-                {...register('email')}
+                {...register('contactEmail')}
                 placeholder="contact@client.com"
               />
-              {errors.email && (
-                <p className="text-sm text-(--danger) mt-1">{errors.email.message}</p>
+              {errors.contactEmail && (
+                <p className="text-sm text-(--danger) mt-1">{errors.contactEmail.message}</p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" {...register('phone')} placeholder="+1 (555) 123-4567" />
-              {errors.phone && (
-                <p className="text-sm text-(--danger) mt-1">{errors.phone.message}</p>
+              <Label htmlFor="contactPhone">Phone</Label>
+              <Input id="contactPhone" {...register('contactPhone')} placeholder="+1 (555) 123-4567" />
+              {errors.contactPhone && (
+                <p className="text-sm text-(--danger) mt-1">{errors.contactPhone.message}</p>
               )}
             </div>
           </div>

@@ -15,8 +15,8 @@ import { Eye, Pencil, Trash2, MapPin, Store } from 'lucide-react';
 interface ShopTableProps {
   shops: Shop[];
   onView: (shopId: string) => void;
-  onEdit: (shopId: string) => void;
-  onDelete: (shopId: string) => void;
+  onEdit?: (shopId: string) => void;
+  onDelete?: (shopId: string) => void;
 }
 
 export function ShopTable({ shops, onView, onEdit, onDelete }: ShopTableProps) {
@@ -73,23 +73,27 @@ export function ShopTable({ shops, onView, onEdit, onDelete }: ShopTableProps) {
                   >
                     <Eye className="h-4 w-4" />
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onEdit(shop.id)}
-                    title="Edit shop"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onDelete(shop.id)}
-                    title="Delete shop"
-                    className="text-(--danger) hover:text-(--danger)"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  {onEdit && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onEdit(shop.id)}
+                      title="Edit shop"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  )}
+                  {onDelete && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onDelete(shop.id)}
+                      title="Delete shop"
+                      className="text-(--danger) hover:text-(--danger)"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
               </TableCell>
             </TableRow>

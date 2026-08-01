@@ -15,8 +15,8 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 interface ProductTableProps {
   products: Product[];
   onView: (productId: string) => void;
-  onEdit: (productId: string) => void;
-  onDelete: (productId: string) => void;
+  onEdit?: (productId: string) => void;
+  onDelete?: (productId: string) => void;
 }
 
 export function ProductTable({ products, onView, onEdit, onDelete }: ProductTableProps) {
@@ -74,23 +74,27 @@ export function ProductTable({ products, onView, onEdit, onDelete }: ProductTabl
                   >
                     <Eye className="h-4 w-4" />
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onEdit(product.id)}
-                    title="Edit product"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onDelete(product.id)}
-                    title="Delete product"
-                    className="text-(--danger) hover:text-(--danger)"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  {onEdit && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onEdit(product.id)}
+                      title="Edit product"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  )}
+                  {onDelete && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onDelete(product.id)}
+                      title="Delete product"
+                      className="text-(--danger) hover:text-(--danger)"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
               </TableCell>
             </TableRow>
