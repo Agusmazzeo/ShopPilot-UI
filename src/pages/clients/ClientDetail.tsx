@@ -35,7 +35,7 @@ function formatDate(dateStr: string) {
 
 function getStatusLabel(user: ClientUser): string {
   const map: Record<number, string> = { 1: 'active', 2: 'inactive', 3: 'suspended' };
-  return map[user.user_status_id] ?? 'unknown';
+  return map[user.userStatusId] ?? 'unknown';
 }
 
 export default function ClientDetail() {
@@ -352,7 +352,7 @@ export default function ClientDetail() {
                   {users.map((user) => {
                     const status = getStatusLabel(user);
                     const displayName =
-                      `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim() || user.username;
+                      `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.username;
                     return (
                       <div
                         key={user.id}

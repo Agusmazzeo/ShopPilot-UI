@@ -21,15 +21,18 @@ interface UserTableProps {
 
 function getStatusLabel(user: PlatformUser | ClientUser): string {
   if ('status' in user && user.status) return user.status;
-  if ('user_status_id' in user) {
+  if ('userStatusId' in user) {
     const map: Record<number, string> = { 1: 'active', 2: 'inactive', 3: 'suspended' };
-    return map[user.user_status_id] ?? 'unknown';
+    return map[user.userStatusId] ?? 'unknown';
   }
   return 'unknown';
 }
 
 function getDisplayName(user: PlatformUser | ClientUser): string {
-  return `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim() || user.username;
+  if ('firstName' in user) {
+    return `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.username;
+  }
+  return `${(user as any).first_name ?? ''} ${(user as any).last_name ?? ''}`.trim() || user.username;
 }
 
 export function UserTable({ users, onView, onEdit, onDelete }: UserTableProps) {
@@ -90,7 +93,11 @@ export function UserTable({ users, onView, onEdit, onDelete }: UserTableProps) {
                 </div>
               </TableCell>
               <TableCell>
-                <span className="text-sm text-(--text-light)">-</span>
+                {'roleName' in user && user.roleName ? (
+                  <Badge variant="outline">{user.roleName.replace(/_/g, ' ')}</Badge>
+                ) : (
+                  <span className="text-sm text-(--text-light)">-</span>
+                )}
               </TableCell>
               <TableCell>
                 {(() => { const s = getStatusLabel(user); return (

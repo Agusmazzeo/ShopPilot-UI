@@ -123,6 +123,10 @@ export const userService = {
       await apiClient.post(`/api/v1/users/${userId}/roles`, { role_name: roleName });
     },
 
+    removeRole: async (userId: string, roleName: string): Promise<void> => {
+      await apiClient.delete(`/api/v1/users/${userId}/roles/${roleName}`);
+    },
+
     search: async (
       _clientId: string,
       query: string,

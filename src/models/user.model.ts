@@ -13,16 +13,17 @@ export interface PlatformUser {
 
 export interface ClientUser {
   id: string;
-  client_id: string;
+  clientId: string;
   email: string;
   username: string;
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
   phone?: string;
-  avatar_url?: string;
-  user_status_id: number;
-  created_at: string;
-  updated_at: string;
+  avatarUrl?: string;
+  userStatusId: number;
+  roleName?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreateUserRequest {

@@ -36,6 +36,7 @@ export default function UserForm() {
   const [loading, setLoading] = useState(false);
   const [clients, setClients] = useState<Client[]>([]);
   const [selectedRole, setSelectedRole] = useState<string>('');
+  const [originalRole, setOriginalRole] = useState<string>('');
   const [selectedClientId, setSelectedClientId] = useState<string | null>(
     searchParams.get('clientId') ?? user?.clientId ?? null
   );
@@ -92,10 +93,12 @@ export default function UserForm() {
       if (userData) {
         setValue('email', userData.email);
         setValue('username', userData.username);
-        // Support both camelCase (PlatformUser) and snake_case (ClientUser) API shapes
-        setValue('firstName', (userData as any).firstName ?? (userData as any).first_name ?? '');
-        setValue('lastName', (userData as any).lastName ?? (userData as any).last_name ?? '');
+        setValue('firstName', (userData as any).firstName ?? '');
+        setValue('lastName', (userData as any).lastName ?? '');
         setValue('phone', userData.phone || '');
+        const role = (userData as any).roleName ?? '';
+        setSelectedRole(role);
+        setOriginalRole(role);
       }
     } catch (error: any) {
       toast.error('Failed to load user', error.response?.data?.message);
@@ -120,6 +123,17 @@ export default function UserForm() {
         } else if (selectedClientId) {
           await userService.client.update(selectedClientId, id, updateData);
         }
+
+        // Handle role change for client users
+        if (!isPlatform && selectedRole !== originalRole) {
+          if (originalRole) {
+            await userService.client.removeRole(id, originalRole);
+          }
+          if (selectedRole) {
+            await userService.client.assignRole(id, selectedRole);
+          }
+        }
+
         toast.success('User updated successfully');
       } else {
         if (!data.password) {
@@ -299,7 +313,7 @@ export default function UserForm() {
               )}
             </div>
 
-            {!isEdit && (
+            {!isPlatform && (
               <div>
                 <Label htmlFor="role">Role</Label>
                 <Select value={selectedRole} onValueChange={setSelectedRole}>
