@@ -2,27 +2,27 @@ export interface PlatformUser {
   id: string;
   email: string;
   username: string;
-  firstName: string;
-  lastName: string;
+  first_name: string;
+  last_name: string;
   phone?: string;
+  avatar_url?: string;
   status: string;
-  roles: string[];
-  createdAt: string;
-  updatedAt: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ClientUser {
   id: string;
-  clientId: string;
+  client_id: string;
   email: string;
   username: string;
-  firstName: string;
-  lastName: string;
+  first_name: string;
+  last_name: string;
   phone?: string;
-  status: string;
-  roles: string[];
-  createdAt: string;
-  updatedAt: string;
+  avatar_url?: string;
+  user_status_id: number;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface CreateUserRequest {

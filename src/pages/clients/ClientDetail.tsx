@@ -331,7 +331,7 @@ export default function ClientDetail() {
                 size="sm"
                 variant="outline"
                 className="gap-2"
-                onClick={() => navigate('/users/new')}
+                onClick={() => navigate(`/users/new?clientId=${id}`)}
               >
                 <Users className="h-4 w-4" />
                 New User

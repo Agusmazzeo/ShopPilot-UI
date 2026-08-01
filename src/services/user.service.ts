@@ -100,8 +100,9 @@ export const userService = {
       return response.data.data;
     },
 
-    create: async (_clientId: string, data: CreateUserRequest): Promise<ClientUser> => {
-      const response = await apiClient.post<{ data: ClientUser }>(`/api/v1/users`, data);
+    create: async (clientId: string, data: CreateUserRequest): Promise<ClientUser> => {
+      const url = clientId ? `/api/v1/clients/${clientId}/users` : `/api/v1/users`;
+      const response = await apiClient.post<{ data: ClientUser }>(url, data);
       return response.data.data;
     },
 
