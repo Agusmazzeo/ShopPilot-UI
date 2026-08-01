@@ -309,7 +309,7 @@ export default function UserForm() {
               )}
             </div>
 
-            {!isPlatform && (
+            {!!selectedClientId && (
               <div>
                 <Label htmlFor="role">Role</Label>
                 <Select value={selectedRole} onValueChange={setSelectedRole}>
