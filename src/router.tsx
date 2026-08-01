@@ -13,7 +13,7 @@ import { ClientList, ClientForm, ClientDetail } from './pages/clients';
 import { Settings } from './pages/settings';
 import { ShopList, ShopForm } from './pages/shops';
 import MyShopList from './pages/shops/MyShopList';
-import { UserList, UserForm } from './pages/users';
+import { UserList, UserForm, UserDetail } from './pages/users';
 
 export const router = createBrowserRouter([
   {
@@ -102,6 +102,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <UserList /> },
           { path: 'new', element: <UserForm /> },
+          { path: ':id', element: <UserDetail /> },
           { path: ':id/edit', element: <UserForm /> },
         ],
       },

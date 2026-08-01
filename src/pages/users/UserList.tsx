@@ -112,7 +112,11 @@ export default function UserList() {
   };
 
   const handleView = (userId: string) => {
-    navigate(`/users/${userId}`);
+    if (activeTab === 'client' && selectedClientId) {
+      navigate(`/users/${userId}?clientId=${selectedClientId}`);
+    } else {
+      navigate(`/users/${userId}`);
+    }
   };
 
   const handleEdit = (userId: string) => {
