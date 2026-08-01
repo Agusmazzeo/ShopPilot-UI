@@ -116,7 +116,11 @@ export default function UserList() {
   };
 
   const handleEdit = (userId: string) => {
-    navigate(`/users/${userId}/edit`);
+    if (activeTab === 'client' && selectedClientId) {
+      navigate(`/users/${userId}/edit?clientId=${selectedClientId}`);
+    } else {
+      navigate(`/users/${userId}/edit`);
+    }
   };
 
   const renderUserContent = () => {
