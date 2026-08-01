@@ -3,7 +3,16 @@ export interface Shop {
   clientId: string;
   name: string;
   slug: string;
-  address?: string;
+  description: string;
+  webpageUrl: string;
+  address: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
+  phone: string;
+  email: string;
+  logoUrl: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -11,12 +20,25 @@ export interface Shop {
 
 export interface CreateShopRequest {
   name: string;
+  slug?: string;
+  description?: string;
   address?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  phone?: string;
+  email?: string;
 }
 
 export interface UpdateShopRequest {
   name?: string;
+  description?: string;
   address?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  phone?: string;
+  email?: string;
   isActive?: boolean;
 }
 

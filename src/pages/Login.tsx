@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '@/stores/auth.store';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -34,7 +35,12 @@ export default function Login() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       await login(data);
-      navigate('/dashboard');
+      const loggedInUser = useAuthStore.getState().user;
+      if (!loggedInUser?.clientId) {
+        navigate('/clients'); // Platform user → client management
+      } else {
+        navigate('/dashboard'); // Client user → dashboard
+      }
     } catch (error) {
       // Error handled by auth context
     }
