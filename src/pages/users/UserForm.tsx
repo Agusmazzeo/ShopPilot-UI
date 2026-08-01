@@ -35,6 +35,7 @@ export default function UserForm() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [clients, setClients] = useState<Client[]>([]);
+  const [selectedRole, setSelectedRole] = useState<string>('');
   const [selectedClientId, setSelectedClientId] = useState<string | null>(
     searchParams.get('clientId') ?? user?.clientId ?? null
   );
@@ -140,9 +141,15 @@ export default function UserForm() {
             toast.error('Please select a client for this user');
             return;
           }
-          await userService.client.create(selectedClientId, createData);
+          const newUser = await userService.client.create(selectedClientId, createData);
+          if (selectedRole) {
+            await userService.client.assignRole(newUser.id, selectedRole);
+          }
         } else if (selectedClientId) {
-          await userService.client.create(selectedClientId, createData);
+          const newUser = await userService.client.create(selectedClientId, createData);
+          if (selectedRole) {
+            await userService.client.assignRole(newUser.id, selectedRole);
+          }
         } else {
           toast.error('No client context', 'Unable to determine which client to create user for');
           return;
@@ -291,6 +298,22 @@ export default function UserForm() {
                 <p className="text-sm text-(--danger) mt-1">{errors.phone.message}</p>
               )}
             </div>
+
+            {!isEdit && (
+              <div>
+                <Label htmlFor="role">Role</Label>
+                <Select value={selectedRole} onValueChange={setSelectedRole}>
+                  <SelectTrigger id="role" className="mt-1">
+                    <SelectValue placeholder="Select a role (optional)..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="client_admin">Admin</SelectItem>
+                    <SelectItem value="inventory_manager">Inventory Manager</SelectItem>
+                    <SelectItem value="viewer">Viewer</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
         </Card>
 
