@@ -114,20 +114,14 @@ export default function UserForm() {
           phone: data.phone || undefined,
         };
 
-        if (isPlatform) {
-          await userService.platform.update(id, updateData as any);
-        } else if (selectedClientId) {
+        if (selectedClientId) {
           await userService.client.update(selectedClientId, id, updateData);
-        }
-
-        // Handle role change for client users
-        if (!isPlatform && selectedRole !== originalRole) {
-          if (originalRole) {
-            await userService.client.removeRole(id, originalRole);
+          if (selectedRole !== originalRole) {
+            if (originalRole) await userService.client.removeRole(id, originalRole);
+            if (selectedRole) await userService.client.assignRole(id, selectedRole);
           }
-          if (selectedRole) {
-            await userService.client.assignRole(id, selectedRole);
-          }
+        } else if (isPlatform) {
+          await userService.platform.update(id, updateData as any);
         }
 
         toast.success('User updated successfully');
