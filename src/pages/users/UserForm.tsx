@@ -1,15 +1,19 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { userService } from '@/services/user.service';
+import { clientService } from '@/services/client.service';
+import { isPlatformUser } from '@/lib/roles';
+import { Client } from '@/models/client.model';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ArrowLeft } from 'lucide-react';
 
 const userSchema = z.object({
@@ -26,13 +30,16 @@ type UserFormData = z.infer<typeof userSchema>;
 export default function UserForm() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(
+    searchParams.get('clientId') ?? user?.clientId ?? null
+  );
   const isEdit = !!id;
-
-  const clientId = user?.clientId;
-  const isPlatformAdmin = user?.role === 'platform_admin' || user?.role === 'super_admin';
+  const isPlatform = isPlatformUser(user);
 
   const {
     register,
@@ -51,6 +58,13 @@ export default function UserForm() {
     },
   });
 
+  // Load clients list for the platform admin client picker
+  useEffect(() => {
+    if (isPlatform) {
+      clientService.list(1, 200).then((r) => setClients(r.data)).catch(() => {});
+    }
+  }, [isPlatform]);
+
   useEffect(() => {
     if (isEdit && id) {
       loadUser();
@@ -59,32 +73,27 @@ export default function UserForm() {
 
   const loadUser = async () => {
     if (!id) return;
-
     try {
       setLoading(true);
-
-      // Try loading as platform user if admin, otherwise as client user
       let userData;
-      if (isPlatformAdmin) {
+      if (isPlatform) {
         try {
           userData = await userService.platform.get(id);
-        } catch (error) {
-          // If platform user not found, try as client user
-          if (clientId) {
-            userData = await userService.client.get(clientId, id);
-          } else {
-            throw error;
+        } catch {
+          if (selectedClientId) {
+            userData = await userService.client.get(selectedClientId, id);
           }
         }
-      } else if (clientId) {
-        userData = await userService.client.get(clientId, id);
+      } else if (selectedClientId) {
+        userData = await userService.client.get(selectedClientId, id);
       }
 
       if (userData) {
         setValue('email', userData.email);
         setValue('username', userData.username);
-        setValue('firstName', userData.firstName);
-        setValue('lastName', userData.lastName);
+        // Support both camelCase (PlatformUser) and snake_case (ClientUser) API shapes
+        setValue('firstName', (userData as any).firstName ?? (userData as any).first_name ?? '');
+        setValue('lastName', (userData as any).lastName ?? (userData as any).last_name ?? '');
         setValue('phone', userData.phone || '');
       }
     } catch (error: any) {
@@ -98,7 +107,6 @@ export default function UserForm() {
   const onSubmit = async (data: UserFormData) => {
     try {
       if (isEdit && id) {
-        // Update existing user
         const updateData = {
           email: data.email,
           firstName: data.firstName,
@@ -106,14 +114,13 @@ export default function UserForm() {
           phone: data.phone || undefined,
         };
 
-        if (isPlatformAdmin) {
-          await userService.platform.update(id, updateData);
-        } else if (clientId) {
-          await userService.client.update(clientId, id, updateData);
+        if (isPlatform) {
+          await userService.platform.update(id, updateData as any);
+        } else if (selectedClientId) {
+          await userService.client.update(selectedClientId, id, updateData);
         }
         toast.success('User updated successfully');
       } else {
-        // Create new user
         if (!data.password) {
           toast.error('Password is required for new users');
           return;
@@ -128,20 +135,28 @@ export default function UserForm() {
           phone: data.phone || undefined,
         };
 
-        if (isPlatformAdmin) {
-          // For platform admins, create in the platform context by default
-          // You could add a toggle here to choose between platform and client
-          if (clientId) {
-            await userService.client.create(clientId, createData);
-          } else {
-            await userService.platform.create(createData);
+        if (isPlatform) {
+          if (!selectedClientId) {
+            toast.error('Please select a client for this user');
+            return;
           }
-        } else if (clientId) {
-          await userService.client.create(clientId, createData);
+          await userService.client.create(selectedClientId, createData);
+        } else if (selectedClientId) {
+          await userService.client.create(selectedClientId, createData);
+        } else {
+          toast.error('No client context', 'Unable to determine which client to create user for');
+          return;
         }
         toast.success('User created successfully');
       }
-      navigate('/users');
+
+      // If we came from a client detail page, go back there
+      const fromClientId = searchParams.get('clientId');
+      if (fromClientId) {
+        navigate(`/clients/${fromClientId}`);
+      } else {
+        navigate('/users');
+      }
     } catch (error: any) {
       toast.error(
         isEdit ? 'Failed to update user' : 'Failed to create user',
@@ -164,7 +179,7 @@ export default function UserForm() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/users')}>
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
@@ -178,6 +193,34 @@ export default function UserForm() {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {/* Client selector — shown only to platform admins when creating a new user */}
+        {isPlatform && !isEdit && (
+          <Card className="p-6">
+            <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Client Assignment</h2>
+            <div>
+              <Label htmlFor="client">Client *</Label>
+              <Select
+                value={selectedClientId ?? ''}
+                onValueChange={(v) => setSelectedClientId(v)}
+              >
+                <SelectTrigger id="client" className="mt-1">
+                  <SelectValue placeholder="Select a client..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {clients.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {!selectedClientId && (
+                <p className="text-sm text-(--text-medium) mt-1">
+                  Choose which client this user belongs to
+                </p>
+              )}
+            </div>
+          </Card>
+        )}
+
         <Card className="p-6">
           <h2 className="text-lg font-semibold text-(--text-dark) mb-4">User Information</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -252,7 +295,7 @@ export default function UserForm() {
         </Card>
 
         <div className="flex justify-end gap-4">
-          <Button type="button" variant="outline" onClick={() => navigate('/users')}>
+          <Button type="button" variant="outline" onClick={() => navigate(-1)}>
             Cancel
           </Button>
           <Button type="submit" disabled={isSubmitting}>
