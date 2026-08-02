@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { inventoryService } from '@/services/inventory.service';
-import { shopService } from '@/services/shop.service';
 import { LowStockItem, AdjustInventoryRequest } from '@/models/inventory.model';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -18,12 +17,14 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useShopStore } from '@/stores/shop.store';
 
 export default function InventoryList() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { selectedShopId } = useShopStore();
   const [items, setItems] = useState<LowStockItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [adjustDialogOpen, setAdjustDialogOpen] = useState(false);
@@ -34,39 +35,21 @@ export default function InventoryList() {
   const pageSize = 20;
 
   const clientId = user?.clientId;
-  const [resolvedShopId, setResolvedShopId] = useState<string | undefined>(user?.shopId);
 
   useEffect(() => {
-    if (clientId && !resolvedShopId) {
-      shopService.list(clientId, 1, 1).then((result) => {
-        if (result.data.length > 0) {
-          setResolvedShopId(result.data[0].id);
-        } else {
-          setLoading(false);
-        }
-      }).catch(() => {
-        toast.error('Failed to resolve shop', 'Could not find a shop for this client');
-        setLoading(false);
-      });
-    } else if (!clientId) {
-      setLoading(false);
-    }
-  }, [clientId]);
-
-  useEffect(() => {
-    if (clientId && resolvedShopId) {
+    if (clientId && selectedShopId) {
       loadLowStockItems();
     }
-  }, [clientId, resolvedShopId, page]);
+  }, [clientId, selectedShopId, page]);
 
   const loadLowStockItems = async () => {
-    if (!clientId || !resolvedShopId) return;
+    if (!clientId || !selectedShopId) return;
 
     try {
       setLoading(true);
       const result = await inventoryService.getLowStockItems(
         clientId,
-        resolvedShopId,
+        selectedShopId,
         page,
         pageSize
       );
@@ -111,6 +94,21 @@ export default function InventoryList() {
       setSubmitting(false);
     }
   };
+
+  if (!selectedShopId) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-(--text-dark)">Inventory Management</h1>
+          <p className="text-(--text-medium)">Monitor and manage stock levels</p>
+        </div>
+        <div className="flex flex-col items-center justify-center h-64 gap-3 text-(--text-medium)">
+          <Package className="h-10 w-10 opacity-30" />
+          <p className="text-sm">Select a specific shop from the top bar to view inventory.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

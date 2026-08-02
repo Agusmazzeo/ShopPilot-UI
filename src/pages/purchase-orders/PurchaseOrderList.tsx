@@ -8,11 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { PurchaseOrderTable } from '@/components/purchase-orders/PurchaseOrderTable';
 import { ShoppingCart, Plus } from 'lucide-react';
+import { useShopStore } from '@/stores/shop.store';
 
 export default function PurchaseOrderList() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
+  const { selectedShopId } = useShopStore();
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -25,14 +27,14 @@ export default function PurchaseOrderList() {
     if (clientId) {
       loadPurchaseOrders();
     }
-  }, [clientId, page]);
+  }, [clientId, page, selectedShopId]);
 
   const loadPurchaseOrders = async () => {
     if (!clientId) return;
 
     try {
       setLoading(true);
-      const result = await purchaseOrderService.list(clientId, page, pageSize);
+      const result = await purchaseOrderService.list(clientId, page, pageSize, selectedShopId ?? undefined);
       setPurchaseOrders(result.data);
       setTotal(result.total);
     } catch (error: any) {

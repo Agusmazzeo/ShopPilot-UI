@@ -9,11 +9,13 @@ import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { SalesOrderTable } from '@/components/sales-orders/SalesOrderTable';
 import { ShoppingCart, Plus, Search } from 'lucide-react';
+import { useShopStore } from '@/stores/shop.store';
 
 export default function SalesOrderList() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
+  const { selectedShopId } = useShopStore();
   const [orders, setOrders] = useState<SalesOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -27,14 +29,14 @@ export default function SalesOrderList() {
     if (clientId) {
       loadOrders();
     }
-  }, [clientId, page]);
+  }, [clientId, page, selectedShopId]);
 
   const loadOrders = async () => {
     if (!clientId) return;
 
     try {
       setLoading(true);
-      const result = await salesOrderService.list(clientId, page, pageSize);
+      const result = await salesOrderService.list(clientId, page, pageSize, selectedShopId ?? undefined);
       setOrders(result.data);
       setTotal(result.total);
     } catch (error: any) {

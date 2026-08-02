@@ -1,26 +1,23 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { productService } from '@/services/product.service';
-import { shopService } from '@/services/shop.service';
 import { Product } from '@/models/product.model';
-import { Shop } from '@/models/shop.model';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { ProductTable } from '@/components/products/ProductTable';
 import { Package, Plus, Search } from 'lucide-react';
-import { isClientAdmin, canManageProducts } from '@/lib/roles';
+import { canManageProducts } from '@/lib/roles';
+import { useShopStore } from '@/stores/shop.store';
 
 export default function ProductList() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
-  const [searchParams] = useSearchParams();
+  const { selectedShopId, shops } = useShopStore();
 
-  const [shops, setShops] = useState<Shop[]>([]);
-  const [selectedShopId, setSelectedShopId] = useState<string>('');
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -31,33 +28,16 @@ export default function ProductList() {
   const clientId = user?.clientId;
   const canWrite = canManageProducts(user);
 
-  // Load available shops based on role
-  useEffect(() => {
-    if (!clientId) return;
-    const loadShops = async () => {
-      try {
-        const result = isClientAdmin(user)
-          ? await shopService.list(clientId, 1, 100)
-          : await shopService.listMine(clientId);
-        setShops(result.data);
-
-        // Pre-select from URL param or first shop
-        const preselected = searchParams.get('shopId');
-        const found = result.data.find((s) => s.id === preselected);
-        setSelectedShopId(found?.id ?? result.data[0]?.id ?? '');
-      } catch {
-        toast.error('Failed to load shops');
-      }
-    };
-    loadShops();
-  }, [clientId]);
-
-  // Load products when selected shop changes
   const loadProducts = useCallback(async () => {
-    if (!clientId || !selectedShopId) return;
+    if (!clientId) return;
     setLoading(true);
     try {
-      const result = await productService.list(clientId, selectedShopId, page, pageSize);
+      const result = await productService.list(
+        clientId,
+        selectedShopId ?? undefined,
+        page,
+        pageSize
+      );
       setProducts(result.data);
       setTotal(result.total);
     } catch (error: any) {
@@ -82,6 +62,11 @@ export default function ProductList() {
     }
   };
 
+  const handleNewProduct = () => {
+    const defaultShopId = selectedShopId ?? shops[0]?.id ?? '';
+    navigate(`/products/new${defaultShopId ? `?shopId=${defaultShopId}` : ''}`);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -93,108 +78,77 @@ export default function ProductList() {
             </span>
           )}
         </div>
-        {canWrite && selectedShopId && (
-          <Button onClick={() => navigate('/products/new')} className="gap-2">
+        {canWrite && (
+          <Button onClick={handleNewProduct} className="gap-2">
             <Plus className="h-4 w-4" />
             New Product
           </Button>
         )}
       </div>
 
-      {/* Shop selector */}
-      {shops.length > 0 && (
-        <div className="flex items-center gap-3">
-          <label className="text-sm font-medium text-(--text-medium)">Shop:</label>
-          <select
-            value={selectedShopId}
-            onChange={(e) => {
-              setSelectedShopId(e.target.value);
-              setPage(1);
-            }}
-            className="border border-(--border-color) rounded-lg px-3 py-1.5 text-sm bg-(--bg-surface)"
-          >
-            {shops.map((shop) => (
-              <option key={shop.id} value={shop.id}>
-                {shop.name}
-              </option>
-            ))}
-          </select>
+      <Card className="p-4">
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-medium)" />
+            <Input
+              placeholder="Search products..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9"
+            />
+          </div>
         </div>
-      )}
+      </Card>
 
-      {shops.length === 0 && !loading && (
-        <Card className="p-12 text-center">
-          <p className="text-(--text-medium)">No shops available.</p>
+      {loading ? (
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+        </div>
+      ) : products.length === 0 ? (
+        <Card className="p-12">
+          <div className="text-center">
+            <Package className="h-12 w-12 mx-auto text-(--text-light) mb-4" />
+            <h3 className="text-lg font-medium text-(--text-dark) mb-2">No products found</h3>
+            <p className="text-(--text-medium) mb-4">
+              {canWrite ? 'Get started by creating your first product' : 'No products in this shop yet'}
+            </p>
+            {canWrite && (
+              <Button onClick={handleNewProduct} className="gap-2">
+                <Plus className="h-4 w-4" />
+                Create Product
+              </Button>
+            )}
+          </div>
         </Card>
-      )}
-
-      {selectedShopId && (
+      ) : (
         <>
-          <Card className="p-4">
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-medium)" />
-                <Input
-                  placeholder="Search products..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9"
-                />
+          <ProductTable
+            products={products.filter(
+              (p) => !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase())
+            )}
+            onView={(id) => navigate(`/products/${id}`)}
+            onEdit={canWrite ? (id) => navigate(`/products/${id}/edit`) : undefined}
+            onDelete={canWrite ? handleDelete : undefined}
+          />
+
+          {total > pageSize && (
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-(--text-medium)">
+                Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total}
+              </p>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => setPage(page - 1)} disabled={page === 1}>
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setPage(page + 1)}
+                  disabled={page * pageSize >= total}
+                >
+                  Next
+                </Button>
               </div>
             </div>
-          </Card>
-
-          {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            </div>
-          ) : products.length === 0 ? (
-            <Card className="p-12">
-              <div className="text-center">
-                <Package className="h-12 w-12 mx-auto text-(--text-light) mb-4" />
-                <h3 className="text-lg font-medium text-(--text-dark) mb-2">No products found</h3>
-                <p className="text-(--text-medium) mb-4">
-                  {canWrite ? 'Get started by creating your first product' : 'No products in this shop yet'}
-                </p>
-                {canWrite && (
-                  <Button onClick={() => navigate('/products/new')} className="gap-2">
-                    <Plus className="h-4 w-4" />
-                    Create Product
-                  </Button>
-                )}
-              </div>
-            </Card>
-          ) : (
-            <>
-              <ProductTable
-                products={products.filter(
-                  (p) => !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase())
-                )}
-                onView={(id) => navigate(`/products/${id}`)}
-                onEdit={canWrite ? (id) => navigate(`/products/${id}/edit`) : undefined}
-                onDelete={canWrite ? handleDelete : undefined}
-              />
-
-              {total > pageSize && (
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-(--text-medium)">
-                    Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => setPage(page - 1)} disabled={page === 1}>
-                      Previous
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setPage(page + 1)}
-                      disabled={page * pageSize >= total}
-                    >
-                      Next
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </>
           )}
         </>
       )}

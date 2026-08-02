@@ -3,6 +3,7 @@ import { Building2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthStore } from '@/stores/auth.store';
+import { useShopStore } from '@/stores/shop.store';
 import { clientService } from '@/services/client.service';
 import { Client } from '@/models/client.model';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -12,6 +13,7 @@ const PLATFORM_SENTINEL = '__platform__';
 export function ClientSelector() {
   const { user } = useAuth();
   const { setActiveClient } = useAuthStore();
+  const { setSelectedShopId, setShops } = useShopStore();
   const navigate = useNavigate();
   const [clients, setClients] = useState<Client[]>([]);
 
@@ -26,6 +28,8 @@ export function ClientSelector() {
   if (!isPlatformRole) return null;
 
   const handleChange = (value: string) => {
+    setSelectedShopId(null);
+    setShops([]);
     if (value === PLATFORM_SENTINEL) {
       setActiveClient(null);
       navigate('/clients');

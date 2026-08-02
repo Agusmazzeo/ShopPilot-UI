@@ -11,16 +11,18 @@ export const purchaseOrderService = {
   list: async (
     clientId: string,
     page: number = 1,
-    pageSize: number = 20
+    pageSize: number = 20,
+    shopId?: string
   ): Promise<{ data: PurchaseOrder[]; total: number }> => {
+    const params: Record<string, any> = {
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+    };
+    if (shopId) params.shopId = shopId;
+
     const response = await apiClient.get<{ data: PurchaseOrder[]; meta: { total: number } }>(
       `/api/v1/clients/${clientId}/purchase-orders`,
-      {
-        params: {
-          limit: pageSize,
-          offset: (page - 1) * pageSize,
-        },
-      }
+      { params }
     );
     return {
       data: response.data.data ?? [],

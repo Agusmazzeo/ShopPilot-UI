@@ -11,12 +11,14 @@ export const salesOrderService = {
   list: async (
     clientId: string,
     page: number = 1,
-    pageSize: number = 20
+    pageSize: number = 20,
+    shopId?: string
   ): Promise<{ data: SalesOrder[]; total: number }> => {
     const params: Record<string, any> = {
       limit: pageSize,
       offset: (page - 1) * pageSize,
     };
+    if (shopId) params.shopId = shopId;
 
     const response = await apiClient.get<{ data: SalesOrder[]; meta: { total: number } }>(
       `/api/v1/clients/${clientId}/sales-orders`,
