@@ -76,23 +76,24 @@ export const shopService = {
   },
 
   assignUser: async (
+    clientId: string,
     shopId: string,
     userId: string,
     roleId: string
   ): Promise<void> => {
-    await apiClient.post(`/api/v1/shops/${shopId}/users`, {
+    await apiClient.post(`/api/v1/clients/${clientId}/shops/${shopId}/users`, {
       userId,
       roleId,
     });
   },
 
-  removeUser: async (shopId: string, userRoleId: string): Promise<void> => {
-    await apiClient.delete(`/api/v1/shops/${shopId}/users/${userRoleId}`);
+  removeUser: async (clientId: string, shopId: string, userRoleId: string): Promise<void> => {
+    await apiClient.delete(`/api/v1/clients/${clientId}/shops/${shopId}/users/${userRoleId}`);
   },
 
-  getUsers: async (shopId: string): Promise<ShopUser[]> => {
+  getUsers: async (clientId: string, shopId: string): Promise<ShopUser[]> => {
     const response = await apiClient.get<{ data: ShopUser[] }>(
-      `/api/v1/shops/${shopId}/users`
+      `/api/v1/clients/${clientId}/shops/${shopId}/users`
     );
     return response.data.data;
   },

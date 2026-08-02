@@ -27,8 +27,6 @@ export function ProductTable({ products, onView, onEdit, onDelete }: ProductTabl
           <TableRow>
             <TableHead>Code</TableHead>
             <TableHead>Name</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Variants</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
@@ -46,18 +44,6 @@ export function ProductTable({ products, onView, onEdit, onDelete }: ProductTabl
                     </p>
                   )}
                 </div>
-              </TableCell>
-              <TableCell>
-                {product.category ? (
-                  <Badge variant="outline">{product.category}</Badge>
-                ) : (
-                  <span className="text-(--text-light)">-</span>
-                )}
-              </TableCell>
-              <TableCell>
-                <span className="text-(--text-medium)">
-                  {product.variants?.length || 0} variant{product.variants?.length !== 1 ? 's' : ''}
-                </span>
               </TableCell>
               <TableCell>
                 <Badge variant={product.isActive ? 'default' : 'secondary'}>

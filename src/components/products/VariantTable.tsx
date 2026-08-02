@@ -1,21 +1,15 @@
 import { ProductVariant } from '@/models/product.model';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Pencil, Trash2 } from 'lucide-react';
 
 interface VariantTableProps {
   variants: ProductVariant[];
+  onEdit?: (variant: ProductVariant) => void;
+  onDelete?: (variantId: string) => void;
 }
 
-export function VariantTable({ variants }: VariantTableProps) {
+export function VariantTable({ variants, onEdit, onDelete }: VariantTableProps) {
   if (variants.length === 0) {
     return (
       <div className="text-center py-12">
@@ -26,43 +20,77 @@ export function VariantTable({ variants }: VariantTableProps) {
 
   return (
     <div className="overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>SKU</TableHead>
-            <TableHead>Name</TableHead>
-            <TableHead>Price</TableHead>
-            <TableHead>Stock</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {variants.map((variant) => (
-            <TableRow key={variant.id}>
-              <TableCell className="font-mono">{variant.sku}</TableCell>
-              <TableCell>{variant.name}</TableCell>
-              <TableCell>${variant.price.toFixed(2)}</TableCell>
-              <TableCell>{variant.inventory}</TableCell>
-              <TableCell>
-                <Badge variant={variant.isActive ? 'default' : 'secondary'}>
-                  {variant.isActive ? 'Active' : 'Inactive'}
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-(--border-color)">
+            <th className="text-left py-2 pr-4 font-medium text-(--text-medium)">SKU</th>
+            <th className="text-left py-2 pr-4 font-medium text-(--text-medium)">Name</th>
+            <th className="text-right py-2 pr-4 font-medium text-(--text-medium)">Price</th>
+            <th className="text-right py-2 pr-4 font-medium text-(--text-medium)">Compare At</th>
+            <th className="text-right py-2 pr-4 font-medium text-(--text-medium)">Stock</th>
+            <th className="text-left py-2 pr-4 font-medium text-(--text-medium)">Weight</th>
+            <th className="text-left py-2 pr-4 font-medium text-(--text-medium)">Status</th>
+            {(onEdit || onDelete) && (
+              <th className="text-right py-2 font-medium text-(--text-medium)">Actions</th>
+            )}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-(--border-color)">
+          {variants.map((v) => (
+            <tr key={v.id} className="hover:bg-(--bg-surface-2)">
+              <td className="py-3 pr-4 font-mono text-xs text-(--text-medium)">{v.sku}</td>
+              <td className="py-3 pr-4 text-(--text-dark)">
+                {v.name}
+                {v.isDefault && (
+                  <span className="ml-2 text-xs bg-(--accent-light) text-(--primary-blue) px-1.5 py-0.5 rounded-full">
+                    Default
+                  </span>
+                )}
+              </td>
+              <td className="py-3 pr-4 text-right text-(--text-dark)">${v.price.toFixed(2)}</td>
+              <td className="py-3 pr-4 text-right text-(--text-medium)">
+                {v.compareAtPrice != null ? (
+                  <span className="line-through">${v.compareAtPrice.toFixed(2)}</span>
+                ) : '—'}
+              </td>
+              <td className="py-3 pr-4 text-right">
+                <span className={v.quantity > 0 ? 'text-green-600' : 'text-(--danger)'}>
+                  {v.quantity}
+                </span>
+              </td>
+              <td className="py-3 pr-4 text-(--text-medium)">
+                {v.weight != null ? `${v.weight} ${v.weightUnit || ''}` : '—'}
+              </td>
+              <td className="py-3 pr-4">
+                <Badge variant={v.isActive ? 'default' : 'secondary'}>
+                  {v.isActive ? 'Active' : 'Inactive'}
                 </Badge>
-              </TableCell>
-              <TableCell className="text-right">
-                <div className="flex items-center justify-end gap-2">
-                  <Button variant="ghost" size="icon">
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </TableCell>
-            </TableRow>
+              </td>
+              {(onEdit || onDelete) && (
+                <td className="py-3 text-right">
+                  <div className="flex items-center justify-end gap-1">
+                    {onEdit && (
+                      <Button variant="ghost" size="sm" onClick={() => onEdit(v)}>
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                    {onDelete && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-(--danger)"
+                        onClick={() => onDelete(v.id)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                </td>
+              )}
+            </tr>
           ))}
-        </TableBody>
-      </Table>
+        </tbody>
+      </table>
     </div>
   );
 }

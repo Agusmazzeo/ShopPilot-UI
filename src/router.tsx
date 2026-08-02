@@ -11,7 +11,7 @@ import { CustomerList, CustomerForm } from './pages/customers';
 import { SupplierList, SupplierForm } from './pages/suppliers';
 import { ClientList, ClientForm, ClientDetail } from './pages/clients';
 import { Settings } from './pages/settings';
-import { ShopList, ShopForm } from './pages/shops';
+import { ShopList, ShopForm, ShopDetail, ShopStorefront } from './pages/shops';
 import MyShopList from './pages/shops/MyShopList';
 import { UserList, UserForm, UserDetail } from './pages/users';
 
@@ -90,7 +90,9 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <ShopList /> },
           { path: 'new', element: <ShopForm /> },
+          { path: ':id', element: <ShopDetail /> },
           { path: ':id/edit', element: <ShopForm /> },
+          { path: ':id/storefront', element: <ShopStorefront /> },
         ],
       },
       {

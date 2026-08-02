@@ -99,7 +99,7 @@ export default function SalesOrderForm() {
     if (clientId) {
       productService.list(clientId, undefined, 1, 100).then((result) => {
         const options = result.data.flatMap((product) =>
-          product.variants.map((v) => ({
+          (product.variants ?? []).map((v) => ({
             id: v.id,
             label: `${product.name} — ${v.name} (SKU: ${v.sku})`,
             price: v.price,

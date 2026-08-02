@@ -10,6 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, Pencil, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
 import { VariantTable } from '@/components/products/VariantTable';
+import { VariantForm } from '@/components/products/VariantForm';
+import { canManageProducts } from '@/lib/roles';
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -19,8 +21,11 @@ export default function ProductDetail() {
   const [product, setProduct] = useState<Product | null>(null);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingVariant, setEditingVariant] = useState<ProductVariant | null>(null);
+  const [showAddVariantForm, setShowAddVariantForm] = useState(false);
 
   const clientId = user?.clientId;
+  const canWrite = canManageProducts(user);
 
   useEffect(() => {
     if (clientId) {
@@ -33,13 +38,36 @@ export default function ProductDetail() {
     try {
       const data = await productService.get(clientId, id!);
       setProduct(data);
-      setVariants(data.variants ?? []);
+      const variantData = await productService.listVariants(clientId, id!);
+      setVariants(variantData);
     } catch (error: any) {
       toast.error('Failed to load product', error.response?.data?.message);
       navigate('/products');
     } finally {
       setLoading(false);
     }
+  };
+
+  const reloadVariants = async () => {
+    if (!clientId || !id) return;
+    const updated = await productService.listVariants(clientId, id);
+    setVariants(updated);
+  };
+
+  const handleDeleteVariant = async (variantId: string) => {
+    if (!clientId || !confirm('Delete this variant?')) return;
+    try {
+      await productService.deleteVariant(clientId, variantId);
+      toast.success('Variant deleted');
+      setVariants((prev) => prev.filter((v) => v.id !== variantId));
+    } catch (error: any) {
+      toast.error('Failed to delete variant', error.response?.data?.message);
+    }
+  };
+
+  const handleCancelVariantForm = () => {
+    setShowAddVariantForm(false);
+    setEditingVariant(null);
   };
 
   if (loading || !product) {
@@ -53,6 +81,8 @@ export default function ProductDetail() {
     );
   }
 
+  const images = product.media ?? [];
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -65,10 +95,12 @@ export default function ProductDetail() {
             <p className="text-(--text-medium)">{product.code}</p>
           </div>
         </div>
-        <Button onClick={() => navigate(`/products/${id}/edit`)}>
-          <Pencil className="h-4 w-4" />
-          Edit Product
-        </Button>
+        {canWrite && (
+          <Button onClick={() => navigate(`/products/${id}/edit`)}>
+            <Pencil className="h-4 w-4" />
+            Edit Product
+          </Button>
+        )}
       </div>
 
       <Tabs defaultValue="overview" className="w-full">
@@ -92,6 +124,22 @@ export default function ProductDetail() {
                 <p className="text-(--text-dark)">{product.description || 'No description'}</p>
               </div>
 
+              {images.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Images</h3>
+                  <div className="flex flex-wrap gap-3">
+                    {images.map((pm) => (
+                      <img
+                        key={pm.id}
+                        src={pm.cdnUrl || pm.url}
+                        alt={pm.altText ?? `Product image`}
+                        className="h-24 w-24 object-cover rounded border border-(--border-color)"
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-6 pt-6 border-t">
                 <div>
                   <h3 className="text-sm font-medium text-(--text-medium) mb-1">Created</h3>
@@ -114,12 +162,64 @@ export default function ProductDetail() {
           <Card className="p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-semibold text-(--text-dark)">Product Variants</h2>
-              <Button size="sm">
-                <Plus className="h-4 w-4" />
-                Add Variant
-              </Button>
+              {canWrite && (
+                <Button size="sm" onClick={() => setShowAddVariantForm(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Variant
+                </Button>
+              )}
             </div>
-            <VariantTable variants={variants} />
+
+            {(showAddVariantForm || editingVariant !== null) && (
+              <VariantForm
+                initial={editingVariant ?? undefined}
+                onSave={async (data) => {
+                  if (!clientId || !id) return;
+                  if (editingVariant) {
+                    await productService.updateVariant(clientId, editingVariant.id, {
+                      sku: data.sku,
+                      name: data.name,
+                      price: data.price,
+                      compareAtPrice: data.compareAtPrice ?? null,
+                      cost: data.cost ?? null,
+                      quantity: data.quantity,
+                      weight: data.weight ?? null,
+                      weightUnit: data.weightUnit,
+                      requiresShipping: data.requiresShipping,
+                      isDefault: data.isDefault,
+                      isActive: data.isActive,
+                    });
+                    toast.success('Variant updated');
+                  } else {
+                    await productService.createVariant(clientId, id, {
+                      sku: data.sku,
+                      name: data.name,
+                      price: data.price,
+                      compareAtPrice: data.compareAtPrice,
+                      cost: data.cost,
+                      quantity: data.quantity,
+                      weight: data.weight,
+                      weightUnit: data.weightUnit,
+                      requiresShipping: data.requiresShipping,
+                      isDefault: data.isDefault,
+                    });
+                    toast.success('Variant added');
+                  }
+                  setShowAddVariantForm(false);
+                  setEditingVariant(null);
+                  await reloadVariants();
+                }}
+                onCancel={handleCancelVariantForm}
+              />
+            )}
+
+            <div className="mt-4">
+              <VariantTable
+                variants={variants}
+                onEdit={canWrite ? setEditingVariant : undefined}
+                onDelete={canWrite ? handleDeleteVariant : undefined}
+              />
+            </div>
           </Card>
         </TabsContent>
       </Tabs>

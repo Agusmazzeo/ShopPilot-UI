@@ -41,10 +41,15 @@ export default function InventoryList() {
       shopService.list(clientId, 1, 1).then((result) => {
         if (result.data.length > 0) {
           setResolvedShopId(result.data[0].id);
+        } else {
+          setLoading(false);
         }
       }).catch(() => {
         toast.error('Failed to resolve shop', 'Could not find a shop for this client');
+        setLoading(false);
       });
+    } else if (!clientId) {
+      setLoading(false);
     }
   }, [clientId]);
 

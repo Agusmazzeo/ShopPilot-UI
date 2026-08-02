@@ -26,19 +26,24 @@ export interface CreateShopRequest {
   city?: string;
   state?: string;
   country?: string;
+  postalCode?: string;
   phone?: string;
   email?: string;
+  logoUrl?: string;
 }
 
 export interface UpdateShopRequest {
   name?: string;
+  slug?: string;
   description?: string;
   address?: string;
   city?: string;
   state?: string;
   country?: string;
+  postalCode?: string;
   phone?: string;
   email?: string;
+  logoUrl?: string | null;
   isActive?: boolean;
 }
 
