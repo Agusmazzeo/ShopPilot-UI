@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import Editor from '@monaco-editor/react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { shopService } from '@/services/shop.service';
@@ -8,7 +9,6 @@ import { Shop } from '@/models/shop.model';
 import { ShopTemplate } from '@/models/shopTemplate.model';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
 import { ArrowLeft, Eye, Globe, EyeOff } from 'lucide-react';
 
 // Placeholder data so the preview renders something useful
@@ -26,15 +26,16 @@ const PREVIEW_DATA = {
 };
 
 function buildPreviewHtml(html: string, css: string): string {
-  // Inject CSS into the template and inject window.SHOPPILOT before </body>
+  // Inject CSS into the template
   const withCss = html.includes('</head>')
     ? html.replace('</head>', `<style>\n${css}\n</style>\n</head>`)
     : `<style>\n${css}\n</style>\n` + html;
 
+  // Inject window.SHOPPILOT right after <body> so it's defined before any user scripts run
   const script = `<script>window.SHOPPILOT = ${JSON.stringify(PREVIEW_DATA)};</script>`;
-  return withCss.includes('</body>')
-    ? withCss.replace('</body>', `${script}\n</body>`)
-    : withCss + script;
+  return withCss.includes('<body>')
+    ? withCss.replace('<body>', `<body>\n${script}`)
+    : script + withCss;
 }
 
 export default function ShopStorefront() {
@@ -44,12 +45,10 @@ export default function ShopStorefront() {
   const { toast } = useToast();
   const [shop, setShop] = useState<Shop | null>(null);
   const [template, setTemplate] = useState<ShopTemplate | null>(null);
-  const [html, setHtml] = useState('');
-  const [css, setCss] = useState('');
+  const [html, setHtml] = useState(DEFAULT_HTML);
+  const [css, setCss] = useState(DEFAULT_CSS);
   const [loading, setLoading] = useState(true);
-  const [showPreview, setShowPreview] = useState(false);
   const [saving, setSaving] = useState(false);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
   const clientId = user?.clientId;
 
   useEffect(() => {
@@ -66,8 +65,8 @@ export default function ShopStorefront() {
       ]);
       setShop(shopData);
       setTemplate(tmplData);
-      setHtml(tmplData?.htmlContent ?? DEFAULT_HTML);
-      setCss(tmplData?.cssContent ?? DEFAULT_CSS);
+      setHtml(tmplData?.htmlContent || DEFAULT_HTML);
+      setCss(tmplData?.cssContent || DEFAULT_CSS);
     } catch (error: any) {
       toast.error('Failed to load template', error.response?.data?.message);
     } finally {
@@ -75,11 +74,13 @@ export default function ShopStorefront() {
     }
   };
 
+  const getEditorValues = () => ({ htmlContent: html, cssContent: css });
+
   const handleSave = async () => {
     if (!clientId || !id) return;
     setSaving(true);
     try {
-      const saved = await shopTemplateService.save(clientId, id, { htmlContent: html, cssContent: css });
+      const saved = await shopTemplateService.save(clientId, id, getEditorValues());
       setTemplate(saved);
       toast.success('Template saved');
     } catch (error: any) {
@@ -93,7 +94,7 @@ export default function ShopStorefront() {
     if (!clientId || !id) return;
     setSaving(true);
     try {
-      await shopTemplateService.save(clientId, id, { htmlContent: html, cssContent: css });
+      await shopTemplateService.save(clientId, id, getEditorValues());
       await shopTemplateService.publish(clientId, id);
       setTemplate((prev) => prev ? { ...prev, isPublished: true } : null);
       toast.success('Template published — storefront is live');
@@ -116,15 +117,11 @@ export default function ShopStorefront() {
   };
 
   const handlePreview = () => {
-    if (iframeRef.current) {
-      const doc = iframeRef.current.contentDocument || iframeRef.current.contentWindow?.document;
-      if (doc) {
-        doc.open();
-        doc.write(buildPreviewHtml(html, css));
-        doc.close();
-      }
-    }
-    setShowPreview(true);
+    const { htmlContent, cssContent } = getEditorValues();
+    const blob = new Blob([buildPreviewHtml(htmlContent, cssContent)], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const tab = window.open(url, '_blank');
+    if (tab) setTimeout(() => URL.revokeObjectURL(url), 10_000);
   };
 
   if (loading) {
@@ -136,9 +133,9 @@ export default function ShopStorefront() {
   }
 
   return (
-    <div className="space-y-4 h-full flex flex-col">
+    <div className="h-full flex flex-col gap-3">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate(`/shops/${id}`)}>
             <ArrowLeft className="h-4 w-4" />
@@ -177,56 +174,35 @@ export default function ShopStorefront() {
         </div>
       </div>
 
-      {/* Info banner */}
-      <Card className="p-3 bg-(--accent-light) border-0">
-        <p className="text-sm text-(--text-medium)">
-          Write HTML and CSS to design your storefront page. The storefront server injects
-          <code className="mx-1 px-1 bg-white rounded text-xs">window.SHOPPILOT</code>
-          (containing your shop info and products) before <code className="px-1 bg-white rounded text-xs">&lt;/body&gt;</code>.
-          Click Preview to see how it looks with sample data.
-        </p>
-      </Card>
-
-      {/* Editors + Preview */}
-      {showPreview ? (
-        <div className="flex flex-col gap-4 flex-1">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-(--text-dark)">Preview (sample data)</h2>
-            <Button variant="outline" size="sm" onClick={() => setShowPreview(false)}>
-              Back to Editor
-            </Button>
-          </div>
-          <iframe
-            ref={iframeRef}
-            className="flex-1 w-full border border-(--border-color) rounded-lg min-h-[600px]"
-            title="Storefront Preview"
-            sandbox="allow-scripts"
-          />
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-(--text-dark)">HTML</label>
-            <textarea
+      {/* Editors — fill remaining height */}
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="min-h-0 flex flex-col gap-1">
+          <label className="text-xs font-medium text-(--text-medium) uppercase tracking-wide shrink-0">HTML</label>
+          <div className="flex-1 min-h-0 border border-(--border-color) rounded-lg overflow-hidden">
+            <Editor
+              height="100%"
+              language="html"
+              theme="vs"
               value={html}
-              onChange={(e) => setHtml(e.target.value)}
-              className="flex-1 min-h-[500px] font-mono text-sm border border-(--border-color) rounded-lg p-3 bg-(--bg-surface) text-(--text-dark) resize-none focus:outline-none focus:ring-2 focus:ring-(--primary-blue)"
-              spellCheck={false}
-              placeholder="Write your HTML here..."
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-(--text-dark)">CSS</label>
-            <textarea
-              value={css}
-              onChange={(e) => setCss(e.target.value)}
-              className="flex-1 min-h-[500px] font-mono text-sm border border-(--border-color) rounded-lg p-3 bg-(--bg-surface) text-(--text-dark) resize-none focus:outline-none focus:ring-2 focus:ring-(--primary-blue)"
-              spellCheck={false}
-              placeholder="Write your CSS here..."
+              onChange={(v) => setHtml(v ?? '')}
+              options={{ minimap: { enabled: false }, fontSize: 13, scrollBeyondLastLine: false, wordWrap: 'on' }}
             />
           </div>
         </div>
-      )}
+        <div className="min-h-0 flex flex-col gap-1">
+          <label className="text-xs font-medium text-(--text-medium) uppercase tracking-wide shrink-0">CSS</label>
+          <div className="flex-1 min-h-0 border border-(--border-color) rounded-lg overflow-hidden">
+            <Editor
+              height="100%"
+              language="css"
+              theme="vs"
+              value={css}
+              onChange={(v) => setCss(v ?? '')}
+              options={{ minimap: { enabled: false }, fontSize: 13, scrollBeyondLastLine: false, wordWrap: 'on' }}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

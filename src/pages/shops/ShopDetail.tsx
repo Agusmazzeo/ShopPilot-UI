@@ -34,7 +34,7 @@ export default function ShopDetail() {
       setShop(data);
       if (isClientAdmin(user)) {
         const shopUsers = await shopService.getUsers(clientId, id);
-        setUsers(shopUsers);
+        setUsers(shopUsers ?? []);
       }
     } catch (error: any) {
       toast.error('Failed to load shop', error.response?.data?.message);
