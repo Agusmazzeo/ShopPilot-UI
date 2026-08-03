@@ -112,7 +112,7 @@ export default function SalesOrderDetail() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-(--text-medium)">Loading...</p>
+          <p className="text-(--text-medium)">Cargando...</p>
         </div>
       </div>
     );
@@ -138,7 +138,7 @@ export default function SalesOrderDetail() {
           </Button>
           <div>
             <h1 className="text-2xl font-bold text-(--text-dark)">{order.orderNumber}</h1>
-            <p className="text-(--text-medium)">Sales Order</p>
+            <p className="text-(--text-medium)">Venta</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -149,7 +149,7 @@ export default function SalesOrderDetail() {
               className="gap-2"
             >
               <CheckCircle className="h-4 w-4" />
-              Confirm Order
+              Confirmar orden
             </Button>
           )}
           {canFulfill && (
@@ -160,7 +160,7 @@ export default function SalesOrderDetail() {
               className="gap-2"
             >
               <Package className="h-4 w-4" />
-              Fulfill
+              Despachar
             </Button>
           )}
           {canCancel && (
@@ -171,20 +171,20 @@ export default function SalesOrderDetail() {
               className="gap-2"
             >
               <XCircle className="h-4 w-4" />
-              Cancel
+              Cancelar
             </Button>
           )}
           <Button onClick={() => navigate(`/sales-orders/${id}/edit`)} variant="outline">
             <Pencil className="h-4 w-4" />
-            Edit
+            Editar
           </Button>
         </div>
       </div>
 
       <Tabs defaultValue="overview" className="w-full">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="items">Items ({items.length})</TabsTrigger>
+          <TabsTrigger value="overview">Resumen</TabsTrigger>
+          <TabsTrigger value="items">Artículos ({items.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">
@@ -192,21 +192,21 @@ export default function SalesOrderDetail() {
             <div className="space-y-6">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                 <div>
-                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Status</h3>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Estado</h3>
                   <StatusBadge status={order.status} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Customer</h3>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Cliente</h3>
                   <p className="text-(--text-dark)">{customer?.name ?? order.customerId}</p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Order Date</h3>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Fecha de la orden</h3>
                   <p className="text-(--text-dark)">
                     {new Date(order.orderDate).toLocaleDateString()}
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Total Amount</h3>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Total</h3>
                   <p className="text-(--text-dark) font-semibold text-lg">
                     {formatCurrency(order.totalAmount)}
                   </p>
@@ -214,18 +214,18 @@ export default function SalesOrderDetail() {
               </div>
 
               <div className="border-t pt-6">
-                <h3 className="text-sm font-medium text-(--text-medium) mb-4">Order Summary</h3>
+                <h3 className="text-sm font-medium text-(--text-medium) mb-4">Resumen de la orden</h3>
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-(--text-medium)">Subtotal</span>
                     <span className="text-(--text-dark)">{formatCurrency(order.subtotal)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-(--text-medium)">Tax</span>
+                    <span className="text-(--text-medium)">Impuestos</span>
                     <span className="text-(--text-dark)">{formatCurrency(order.taxAmount)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-(--text-medium)">Shipping</span>
+                    <span className="text-(--text-medium)">Envío</span>
                     <span className="text-(--text-dark)">{formatCurrency(order.shippingAmount)}</span>
                   </div>
                   <div className="flex justify-between pt-2 border-t font-semibold">
@@ -236,14 +236,14 @@ export default function SalesOrderDetail() {
               </div>
 
               <div className="border-t pt-6">
-                <h3 className="text-sm font-medium text-(--text-medium) mb-4">Addresses</h3>
+                <h3 className="text-sm font-medium text-(--text-medium) mb-4">Direcciones</h3>
                 <div className="grid grid-cols-2 gap-6">
                   <div>
-                    <h4 className="text-sm font-medium text-(--text-dark) mb-2">Shipping Address</h4>
+                    <h4 className="text-sm font-medium text-(--text-dark) mb-2">Dirección de envío</h4>
                     <p className="text-(--text-medium) whitespace-pre-line">{order.shippingAddress}</p>
                   </div>
                   <div>
-                    <h4 className="text-sm font-medium text-(--text-dark) mb-2">Billing Address</h4>
+                    <h4 className="text-sm font-medium text-(--text-dark) mb-2">Dirección de facturación</h4>
                     <p className="text-(--text-medium) whitespace-pre-line">{order.billingAddress}</p>
                   </div>
                 </div>
@@ -251,7 +251,7 @@ export default function SalesOrderDetail() {
 
               {order.notes && (
                 <div className="border-t pt-6">
-                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Notes</h3>
+                  <h3 className="text-sm font-medium text-(--text-medium) mb-2">Notas</h3>
                   <p className="text-(--text-dark)">{order.notes}</p>
                 </div>
               )}
@@ -261,7 +261,7 @@ export default function SalesOrderDetail() {
 
         <TabsContent value="items">
           <Card className="p-6">
-            <h2 className="text-lg font-semibold text-(--text-dark) mb-6">Order Items</h2>
+            <h2 className="text-lg font-semibold text-(--text-dark) mb-6">Artículos de la orden</h2>
             <OrderItemsTable items={items} readonly />
           </Card>
         </TabsContent>

@@ -121,7 +121,7 @@ export default function ShopForm() {
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-(--text-medium)">Loading shop...</p>
+          <p className="text-(--text-medium)">Cargando tienda...</p>
         </div>
       </div>
     );
@@ -134,44 +134,44 @@ export default function ShopForm() {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-(--text-dark)">{isEdit ? 'Edit Shop' : 'New Shop'}</h1>
-          <p className="text-(--text-medium)">{isEdit ? 'Update shop information' : 'Add a new shop location'}</p>
+          <h1 className="text-2xl font-bold text-(--text-dark)">{isEdit ? 'Editar tienda' : 'Agregar tienda'}</h1>
+          <p className="text-(--text-medium)">{isEdit ? 'Actualizá la información de la tienda' : 'Agregá una nueva tienda'}</p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Card className="p-6">
-          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Basic Information</h2>
+          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Información básica</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="name">Shop Name *</Label>
-              <Input id="name" {...register('name')} placeholder="My Shop" />
+              <Label htmlFor="name">Nombre de la tienda *</Label>
+              <Input id="name" {...register('name')} placeholder="Mi Tienda" />
               {errors.name && <p className="text-sm text-(--danger) mt-1">{errors.name.message}</p>}
             </div>
             <div>
-              <Label htmlFor="slug">Slug (URL identifier)</Label>
+              <Label htmlFor="slug">Slug (identificador en la URL)</Label>
               <Input id="slug" {...register('slug')} placeholder="my-shop" />
-              <p className="text-xs text-(--text-medium) mt-1">Used in the public storefront URL. Auto-generated if blank.</p>
+              <p className="text-xs text-(--text-medium) mt-1">Se usa en la URL pública de la tienda. Se genera automáticamente si se deja vacío.</p>
             </div>
             <div className="md:col-span-2">
-              <Label htmlFor="description">Description</Label>
-              <Input id="description" {...register('description')} placeholder="Brief description of the shop" />
+              <Label htmlFor="description">Descripción</Label>
+              <Input id="description" {...register('description')} placeholder="Descripción breve de la tienda" />
             </div>
             <div>
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" {...register('email')} placeholder="shop@example.com" />
+              <Input id="email" type="email" {...register('email')} placeholder="tienda@ejemplo.com" />
               {errors.email && <p className="text-sm text-(--danger) mt-1">{errors.email.message}</p>}
             </div>
             <div>
-              <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" {...register('phone')} placeholder="+1 555 000 0000" />
+              <Label htmlFor="phone">Teléfono</Label>
+              <Input id="phone" {...register('phone')} placeholder="+54 9 11 1234-5678" />
             </div>
             <div className="md:col-span-2">
-              <Label>Shop Logo</Label>
+              <Label>Logo de la tienda</Label>
               <ImageUpload
                 value={watch('logoUrl') || ''}
                 onChange={(result) => setValue('logoUrl', result ? result.url : '')}
-                label="Upload shop logo"
+                label="Subir logo de la tienda"
                 className="mt-1"
               />
             </div>
@@ -179,49 +179,49 @@ export default function ShopForm() {
         </Card>
 
         <Card className="p-6">
-          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Address</h2>
+          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Dirección</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <Label htmlFor="address">Street Address</Label>
-              <Input id="address" {...register('address')} placeholder="123 Main St" />
+              <Label htmlFor="address">Calle</Label>
+              <Input id="address" {...register('address')} placeholder="Av. Corrientes 1234" />
             </div>
             <div>
-              <Label htmlFor="city">City</Label>
-              <Input id="city" {...register('city')} placeholder="Springfield" />
+              <Label htmlFor="city">Ciudad</Label>
+              <Input id="city" {...register('city')} placeholder="Buenos Aires" />
             </div>
             <div>
-              <Label htmlFor="state">State / Province</Label>
-              <Input id="state" {...register('state')} placeholder="IL" />
+              <Label htmlFor="state">Provincia</Label>
+              <Input id="state" {...register('state')} placeholder="CABA" />
             </div>
             <div>
-              <Label htmlFor="postalCode">Postal Code</Label>
-              <Input id="postalCode" {...register('postalCode')} placeholder="62701" />
+              <Label htmlFor="postalCode">Código postal</Label>
+              <Input id="postalCode" {...register('postalCode')} placeholder="C1414" />
             </div>
             <div>
-              <Label htmlFor="country">Country</Label>
-              <Input id="country" {...register('country')} placeholder="US" />
+              <Label htmlFor="country">País</Label>
+              <Input id="country" {...register('country')} placeholder="AR" />
             </div>
           </div>
         </Card>
 
         {isEdit && (
           <Card className="p-6">
-            <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Status</h2>
+            <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Estado</h2>
             <label className="flex items-center gap-2">
               <Checkbox
                 checked={watch('isActive')}
                 onCheckedChange={(checked) => setValue('isActive', checked as boolean)}
               />
-              <span className="text-sm font-medium text-(--text-dark)">Active Shop</span>
+              <span className="text-sm font-medium text-(--text-dark)">Tienda activa</span>
             </label>
-            <p className="text-sm text-(--text-medium) mt-1">Inactive shops are hidden from shop selectors.</p>
+            <p className="text-sm text-(--text-medium) mt-1">Las tiendas inactivas están ocultas en los selectores.</p>
           </Card>
         )}
 
         <div className="flex justify-end gap-4">
-          <Button type="button" variant="outline" onClick={() => navigate('/shops')}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => navigate('/shops')}>Cancelar</Button>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : isEdit ? 'Update Shop' : 'Create Shop'}
+            {isSubmitting ? 'Guardando...' : isEdit ? 'Actualizar tienda' : 'Crear tienda'}
           </Button>
         </div>
       </form>

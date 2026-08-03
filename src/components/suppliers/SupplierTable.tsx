@@ -25,11 +25,11 @@ export function SupplierTable({ suppliers, onView, onEdit, onDelete }: SupplierT
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Contact</TableHead>
-            <TableHead>Address</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead>Nombre</TableHead>
+            <TableHead>Contacto</TableHead>
+            <TableHead>Dirección</TableHead>
+            <TableHead>Estado</TableHead>
+            <TableHead className="text-right">Acciones</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -71,7 +71,7 @@ export function SupplierTable({ suppliers, onView, onEdit, onDelete }: SupplierT
               </TableCell>
               <TableCell>
                 <Badge variant={supplier.isActive ? 'default' : 'secondary'}>
-                  {supplier.isActive ? 'Active' : 'Inactive'}
+                  {supplier.isActive ? 'Activo' : 'Inactivo'}
                 </Badge>
               </TableCell>
               <TableCell className="text-right">
@@ -80,7 +80,7 @@ export function SupplierTable({ suppliers, onView, onEdit, onDelete }: SupplierT
                     variant="ghost"
                     size="sm"
                     onClick={() => onView(supplier.id)}
-                    title="View details"
+                    title="Ver detalles"
                   >
                     <Eye className="h-4 w-4" />
                   </Button>
@@ -88,7 +88,7 @@ export function SupplierTable({ suppliers, onView, onEdit, onDelete }: SupplierT
                     variant="ghost"
                     size="sm"
                     onClick={() => onEdit(supplier.id)}
-                    title="Edit supplier"
+                    title="Editar proveedor"
                   >
                     <Pencil className="h-4 w-4" />
                   </Button>
@@ -96,7 +96,7 @@ export function SupplierTable({ suppliers, onView, onEdit, onDelete }: SupplierT
                     variant="ghost"
                     size="sm"
                     onClick={() => onDelete(supplier.id)}
-                    title="Delete supplier"
+                    title="Eliminar proveedor"
                     className="text-(--danger) hover:text-(--danger)"
                   >
                     <Trash2 className="h-4 w-4" />

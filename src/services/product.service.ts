@@ -171,6 +171,12 @@ export const productService = {
     );
   },
 
+  deleteMedia: async (clientId: string, productId: string, mediaId: string): Promise<void> => {
+    await apiClient.delete(
+      `/api/v1/clients/${clientId}/products/${productId}/media/${mediaId}`
+    );
+  },
+
   reorderMedia: async (
     clientId: string,
     productId: string,

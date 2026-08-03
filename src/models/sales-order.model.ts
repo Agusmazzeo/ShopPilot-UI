@@ -15,6 +15,8 @@ export interface SalesOrder {
   billingAddress?: string;
   notes?: string;
   items: SalesOrderItem[];
+  paymentStatus?: string;
+  shippingStatus?: string;
   createdAt: string;
   updatedAt: string;
 }

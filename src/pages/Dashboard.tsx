@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Package, ShoppingCart, Users, TruckIcon } from 'lucide-react';
 import { productService } from '@/services/product.service';
 import { salesOrderService } from '@/services/sales-order.service';
@@ -11,10 +12,10 @@ export default function Dashboard() {
   const { user } = useAuth();
   const clientId = user?.clientId;
   const [stats, setStats] = useState([
-    { name: 'Total Products', value: '—', icon: Package },
-    { name: 'Active Orders', value: '—', icon: ShoppingCart },
-    { name: 'Customers', value: '—', icon: Users },
-    { name: 'Suppliers', value: '—', icon: TruckIcon },
+    { name: 'Productos totales', value: '—', icon: Package },
+    { name: 'Órdenes activas', value: '—', icon: ShoppingCart },
+    { name: 'Clientes', value: '—', icon: Users },
+    { name: 'Proveedores', value: '—', icon: TruckIcon },
   ]);
 
   useEffect(() => {
@@ -30,22 +31,22 @@ export default function Dashboard() {
 
       setStats([
         {
-          name: 'Total Products',
+          name: 'Productos totales',
           value: products.status === 'fulfilled' ? String(products.value.total) : '—',
           icon: Package,
         },
         {
-          name: 'Active Orders',
+          name: 'Órdenes activas',
           value: orders.status === 'fulfilled' ? String(orders.value.total) : '—',
           icon: ShoppingCart,
         },
         {
-          name: 'Customers',
+          name: 'Clientes',
           value: customers.status === 'fulfilled' ? String(customers.value.total) : '—',
           icon: Users,
         },
         {
-          name: 'Suppliers',
+          name: 'Proveedores',
           value: suppliers.status === 'fulfilled' ? String(suppliers.value.total) : '—',
           icon: TruckIcon,
         },
@@ -57,10 +58,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-(--text-dark)">Dashboard</h1>
-        <p className="text-(--text-medium)">Welcome to ShopPilot</p>
-      </div>
+      <PageHeader title="Inicio" subtitle="Bienvenido a ShopPilot" />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
@@ -79,8 +77,8 @@ export default function Dashboard() {
       </div>
 
       <Card className="p-6">
-        <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Recent Activity</h2>
-        <p className="text-(--text-medium)">No recent activity</p>
+        <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Actividad reciente</h2>
+        <p className="text-(--text-medium)">Sin actividad reciente</p>
       </Card>
     </div>
   );

@@ -7,6 +7,7 @@ import { Customer } from '@/models/customer.model';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { CustomerTable } from '@/components/customers/CustomerTable';
 import { Users, Plus, Search } from 'lucide-react';
 
@@ -86,41 +87,39 @@ export default function CustomerList() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-(--text-dark)">Customers</h1>
-          <p className="text-(--text-medium)">Manage your customer database</p>
+    <div className="space-y-4">
+      <PageHeader
+        title="Clientes"
+        actions={
+          <Button onClick={() => navigate('/customers/new')} size="sm" className="gap-1">
+            <Plus className="h-4 w-4" /> Agregar cliente
+          </Button>
+        }
+      />
+
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-medium)" />
+          <Input
+            placeholder="Buscar clientes por nombre, email o teléfono..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            className="pl-9 bg-white"
+          />
         </div>
-        <Button onClick={() => navigate('/customers/new')} className="gap-2">
-          <Plus className="h-4 w-4" />
-          New Customer
+        <Button variant="outline" size="sm" onClick={handleSearch}>
+          Buscar
         </Button>
       </div>
 
-      <Card className="p-4">
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-medium)" />
-            <Input
-              placeholder="Search customers by name, email, or phone..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              className="pl-9"
-            />
-          </div>
-          <Button onClick={handleSearch} variant="outline">
-            Search
-          </Button>
-        </div>
-      </Card>
+      <p className="text-sm text-(--text-medium)">{total} clientes</p>
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-(--text-medium)">Loading customers...</p>
+            <p className="text-(--text-medium)">Cargando clientes...</p>
           </div>
         </div>
       ) : customers.length === 0 ? (
@@ -129,14 +128,14 @@ export default function CustomerList() {
             <div className="mx-auto h-12 w-12 bg-(--accent-light) rounded-lg flex items-center justify-center mb-4">
               <Users className="h-6 w-6 text-(--primary-blue)" />
             </div>
-            <h3 className="text-lg font-medium text-(--text-dark) mb-2">No customers found</h3>
+            <h3 className="text-lg font-medium text-(--text-dark) mb-2">No se encontraron clientes</h3>
             <p className="text-(--text-medium) mb-4">
-              {searchQuery ? 'Try a different search term' : 'Get started by adding your first customer'}
+              {searchQuery ? 'Intentá con otro término de búsqueda' : 'Comenzá agregando tu primer cliente'}
             </p>
             {!searchQuery && (
               <Button onClick={() => navigate('/customers/new')} className="gap-2">
                 <Plus className="h-4 w-4" />
-                Add Customer
+                Agregar cliente
               </Button>
             )}
           </div>
@@ -153,7 +152,7 @@ export default function CustomerList() {
           {total > pageSize && (
             <div className="flex items-center justify-between">
               <p className="text-sm text-(--text-medium)">
-                Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, total)} of {total} customers
+                Mostrando {(page - 1) * pageSize + 1} a {Math.min(page * pageSize, total)} de {total}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -161,14 +160,14 @@ export default function CustomerList() {
                   onClick={() => setPage(page - 1)}
                   disabled={page === 1}
                 >
-                  Previous
+                  Anterior
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => setPage(page + 1)}
                   disabled={page * pageSize >= total}
                 >
-                  Next
+                  Siguiente
                 </Button>
               </div>
             </div>

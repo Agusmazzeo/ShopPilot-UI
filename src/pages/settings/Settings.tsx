@@ -98,27 +98,27 @@ export default function Settings() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-(--text-dark)">Settings</h1>
-        <p className="text-(--text-medium)">Manage your account settings and preferences</p>
+        <h1 className="text-2xl font-bold text-(--text-dark)">Configuración</h1>
+        <p className="text-(--text-medium)">Gestioná tu cuenta y preferencias</p>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList>
           <TabsTrigger value="profile" className="gap-2">
             <User className="h-4 w-4" />
-            Profile
+            Perfil
           </TabsTrigger>
           <TabsTrigger value="security" className="gap-2">
             <Lock className="h-4 w-4" />
-            Security
+            Seguridad
           </TabsTrigger>
           <TabsTrigger value="notifications" className="gap-2">
             <Bell className="h-4 w-4" />
-            Notifications
+            Notificaciones
           </TabsTrigger>
           <TabsTrigger value="appearance" className="gap-2">
             <Palette className="h-4 w-4" />
-            Appearance
+            Apariencia
           </TabsTrigger>
         </TabsList>
 
@@ -136,21 +136,21 @@ export default function Settings() {
                 </h2>
                 <p className="text-(--text-medium)">{user?.email}</p>
                 <p className="text-sm text-(--text-light) mt-1">
-                  Role: <span className="font-medium">{user?.roleName}</span>
+                  Rol: <span className="font-medium">{user?.roleName}</span>
                 </p>
               </div>
             </div>
 
             <form onSubmit={handleSubmitProfile(onSubmitProfile)} className="space-y-4">
-              <h3 className="text-lg font-semibold text-(--text-dark)">Personal Information</h3>
+              <h3 className="text-lg font-semibold text-(--text-dark)">Información personal</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="firstName">First Name *</Label>
+                  <Label htmlFor="firstName">Nombre *</Label>
                   <Input
                     id="firstName"
                     {...registerProfile('firstName')}
-                    placeholder="Enter first name"
+                    placeholder="Ingresá tu nombre"
                   />
                   {profileErrors.firstName && (
                     <p className="text-sm text-(--danger) mt-1">{profileErrors.firstName.message}</p>
@@ -158,11 +158,11 @@ export default function Settings() {
                 </div>
 
                 <div>
-                  <Label htmlFor="lastName">Last Name *</Label>
+                  <Label htmlFor="lastName">Apellido *</Label>
                   <Input
                     id="lastName"
                     {...registerProfile('lastName')}
-                    placeholder="Enter last name"
+                    placeholder="Ingresá tu apellido"
                   />
                   {profileErrors.lastName && (
                     <p className="text-sm text-(--danger) mt-1">{profileErrors.lastName.message}</p>
@@ -170,11 +170,11 @@ export default function Settings() {
                 </div>
 
                 <div>
-                  <Label htmlFor="username">Username *</Label>
+                  <Label htmlFor="username">Usuario *</Label>
                   <Input
                     id="username"
                     {...registerProfile('username')}
-                    placeholder="Enter username"
+                    placeholder="Ingresá tu nombre de usuario"
                   />
                   {profileErrors.username && (
                     <p className="text-sm text-(--danger) mt-1">{profileErrors.username.message}</p>
@@ -187,7 +187,7 @@ export default function Settings() {
                     id="email"
                     type="email"
                     {...registerProfile('email')}
-                    placeholder="Enter email"
+                    placeholder="Ingresá tu email"
                   />
                   {profileErrors.email && (
                     <p className="text-sm text-(--danger) mt-1">{profileErrors.email.message}</p>
@@ -197,7 +197,7 @@ export default function Settings() {
 
               <div className="flex justify-end">
                 <Button type="submit" disabled={isSubmittingProfile}>
-                  {isSubmittingProfile ? 'Saving...' : 'Save Changes'}
+                  {isSubmittingProfile ? 'Guardando...' : 'Guardar cambios'}
                 </Button>
               </div>
             </form>
@@ -207,19 +207,19 @@ export default function Settings() {
         <TabsContent value="security" className="space-y-6">
           <Card className="p-6">
             <form onSubmit={handleSubmitPassword(onSubmitPassword)} className="space-y-4">
-              <h3 className="text-lg font-semibold text-(--text-dark)">Change Password</h3>
+              <h3 className="text-lg font-semibold text-(--text-dark)">Cambiar contraseña</h3>
               <p className="text-sm text-(--text-medium)">
-                Ensure your password is at least 8 characters long and contains a mix of letters, numbers, and symbols.
+                Tu contraseña debe tener al menos 8 caracteres e incluir letras, números y símbolos.
               </p>
 
               <div className="space-y-4 max-w-md">
                 <div>
-                  <Label htmlFor="currentPassword">Current Password *</Label>
+                  <Label htmlFor="currentPassword">Contraseña actual *</Label>
                   <Input
                     id="currentPassword"
                     type="password"
                     {...registerPassword('currentPassword')}
-                    placeholder="Enter current password"
+                    placeholder="Ingresá tu contraseña actual"
                   />
                   {passwordErrors.currentPassword && (
                     <p className="text-sm text-(--danger) mt-1">{passwordErrors.currentPassword.message}</p>
@@ -227,12 +227,12 @@ export default function Settings() {
                 </div>
 
                 <div>
-                  <Label htmlFor="newPassword">New Password *</Label>
+                  <Label htmlFor="newPassword">Nueva contraseña *</Label>
                   <Input
                     id="newPassword"
                     type="password"
                     {...registerPassword('newPassword')}
-                    placeholder="Enter new password"
+                    placeholder="Ingresá tu nueva contraseña"
                   />
                   {passwordErrors.newPassword && (
                     <p className="text-sm text-(--danger) mt-1">{passwordErrors.newPassword.message}</p>
@@ -240,12 +240,12 @@ export default function Settings() {
                 </div>
 
                 <div>
-                  <Label htmlFor="confirmPassword">Confirm New Password *</Label>
+                  <Label htmlFor="confirmPassword">Confirmar nueva contraseña *</Label>
                   <Input
                     id="confirmPassword"
                     type="password"
                     {...registerPassword('confirmPassword')}
-                    placeholder="Confirm new password"
+                    placeholder="Confirmá tu nueva contraseña"
                   />
                   {passwordErrors.confirmPassword && (
                     <p className="text-sm text-(--danger) mt-1">{passwordErrors.confirmPassword.message}</p>
@@ -255,7 +255,7 @@ export default function Settings() {
 
               <div className="flex justify-end">
                 <Button type="submit" disabled={isSubmittingPassword}>
-                  {isSubmittingPassword ? 'Changing...' : 'Change Password'}
+                  {isSubmittingPassword ? 'Cambiando...' : 'Cambiar contraseña'}
                 </Button>
               </div>
             </form>
@@ -264,18 +264,18 @@ export default function Settings() {
 
         <TabsContent value="notifications" className="space-y-6">
           <Card className="p-6">
-            <h3 className="text-lg font-semibold text-(--text-dark) mb-4">Notification Preferences</h3>
+            <h3 className="text-lg font-semibold text-(--text-dark) mb-4">Preferencias de notificaciones</h3>
             <p className="text-(--text-medium)">
-              Notification settings will be available in a future update.
+              La configuración de notificaciones estará disponible en una actualización futura.
             </p>
           </Card>
         </TabsContent>
 
         <TabsContent value="appearance" className="space-y-6">
           <Card className="p-6">
-            <h3 className="text-lg font-semibold text-(--text-dark) mb-4">Appearance Settings</h3>
+            <h3 className="text-lg font-semibold text-(--text-dark) mb-4">Configuración de apariencia</h3>
             <p className="text-(--text-medium)">
-              Theme and appearance customization will be available in a future update.
+              La personalización de tema y apariencia estará disponible en una actualización futura.
             </p>
           </Card>
         </TabsContent>

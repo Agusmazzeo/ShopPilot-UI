@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { SalesOrderTable } from '@/components/sales-orders/SalesOrderTable';
+import { StatusFilterTabs, OrderStatusFilter } from '@/components/sales-orders/StatusFilterTabs';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { ShoppingCart, Plus, Search } from 'lucide-react';
 import { useShopStore } from '@/stores/shop.store';
 
@@ -19,6 +21,7 @@ export default function SalesOrderList() {
   const [orders, setOrders] = useState<SalesOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<OrderStatusFilter>('all');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const pageSize = 20;
@@ -68,40 +71,41 @@ export default function SalesOrderList() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-(--text-dark)">Sales Orders</h1>
-          <p className="text-(--text-medium)">Manage customer orders and fulfillment</p>
-        </div>
-        <Button onClick={() => navigate('/sales-orders/new')} className="gap-2">
-          <Plus className="h-4 w-4" />
-          New Order
-        </Button>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Ventas"
+        subtitle={`${total} abiertas`}
+        actions={
+          <>
+            <Button variant="outline" size="sm">
+              ↓ Exportar lista
+            </Button>
+            <Button onClick={() => navigate('/sales-orders/new')} size="sm" className="gap-1">
+              <Plus className="h-4 w-4" /> Agregar orden de compra
+            </Button>
+          </>
+        }
+      />
 
-      <Card className="p-4">
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-medium)" />
-            <Input
-              placeholder="Search orders by number or customer..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
-            />
-          </div>
-          <Button variant="outline">
-            Search
-          </Button>
+      {/* Search + filter tabs row */}
+      <div className="flex items-center gap-3">
+        <div className="relative w-56 shrink-0">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-medium)" />
+          <Input
+            placeholder="Buscar"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9 bg-white"
+          />
         </div>
-      </Card>
+        <StatusFilterTabs active={statusFilter} onChange={setStatusFilter} />
+      </div>
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-(--text-medium)">Loading sales orders...</p>
+            <p className="text-(--text-medium)">Cargando órdenes...</p>
           </div>
         </div>
       ) : orders.length === 0 ? (
@@ -110,14 +114,14 @@ export default function SalesOrderList() {
             <div className="mx-auto h-12 w-12 bg-(--accent-light) rounded-lg flex items-center justify-center mb-4">
               <ShoppingCart className="h-6 w-6 text-(--primary-blue)" />
             </div>
-            <h3 className="text-lg font-medium text-(--text-dark) mb-2">No sales orders found</h3>
+            <h3 className="text-lg font-medium text-(--text-dark) mb-2">No se encontraron órdenes</h3>
             <p className="text-(--text-medium) mb-4">
-              {searchQuery ? 'Try a different search term' : 'Get started by creating your first sales order'}
+              {searchQuery ? 'Intentá con otro término de búsqueda' : 'Comenzá creando tu primera orden de venta'}
             </p>
             {!searchQuery && (
               <Button onClick={() => navigate('/sales-orders/new')} className="gap-2">
                 <Plus className="h-4 w-4" />
-                Create Sales Order
+                Agregar orden
               </Button>
             )}
           </div>
@@ -134,7 +138,7 @@ export default function SalesOrderList() {
           {total > pageSize && (
             <div className="flex items-center justify-between">
               <p className="text-sm text-(--text-medium)">
-                Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, total)} of {total} orders
+                Mostrando {(page - 1) * pageSize + 1} a {Math.min(page * pageSize, total)} de {total}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -142,14 +146,14 @@ export default function SalesOrderList() {
                   onClick={() => setPage(page - 1)}
                   disabled={page === 1}
                 >
-                  Previous
+                  Anterior
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => setPage(page + 1)}
                   disabled={page * pageSize >= total}
                 >
-                  Next
+                  Siguiente
                 </Button>
               </div>
             </div>

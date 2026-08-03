@@ -40,13 +40,13 @@ const getStatusBadgeVariant = (status: PurchaseOrder['status']) => {
 const getStatusLabel = (status: PurchaseOrder['status']) => {
   switch (status) {
     case 'draft':
-      return 'Draft';
+      return 'Borrador';
     case 'submitted':
-      return 'Submitted';
+      return 'Enviado';
     case 'received':
-      return 'Received';
+      return 'Recibido';
     case 'cancelled':
-      return 'Cancelled';
+      return 'Cancelado';
     default:
       return status;
   }
@@ -81,12 +81,12 @@ export function PurchaseOrderTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Order Number</TableHead>
-            <TableHead>Supplier</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Total Amount</TableHead>
-            <TableHead>Created At</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead>Orden de compra</TableHead>
+            <TableHead>Proveedor</TableHead>
+            <TableHead>Estado</TableHead>
+            <TableHead className="text-right">Total</TableHead>
+            <TableHead>Fecha</TableHead>
+            <TableHead className="text-right">Acciones</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -113,7 +113,7 @@ export function PurchaseOrderTable({
                     variant="ghost"
                     size="sm"
                     onClick={() => onView(order.id)}
-                    title="View details"
+                    title="Ver detalles"
                   >
                     <Eye className="h-4 w-4" />
                   </Button>
@@ -123,7 +123,7 @@ export function PurchaseOrderTable({
                         variant="ghost"
                         size="sm"
                         onClick={() => onEdit(order.id)}
-                        title="Edit purchase order"
+                        title="Editar orden de compra"
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
@@ -131,7 +131,7 @@ export function PurchaseOrderTable({
                         variant="ghost"
                         size="sm"
                         onClick={() => onSubmit(order.id)}
-                        title="Submit purchase order"
+                        title="Enviar orden de compra"
                         className="text-(--success) hover:text-(--success)"
                       >
                         <Send className="h-4 w-4" />
@@ -144,7 +144,7 @@ export function PurchaseOrderTable({
                         variant="ghost"
                         size="sm"
                         onClick={() => onReceive(order.id)}
-                        title="Mark as received"
+                        title="Marcar como recibida"
                         className="text-(--success) hover:text-(--success)"
                       >
                         <CheckCircle className="h-4 w-4" />
@@ -153,7 +153,7 @@ export function PurchaseOrderTable({
                         variant="ghost"
                         size="sm"
                         onClick={() => onCancel(order.id)}
-                        title="Cancel purchase order"
+                        title="Cancelar orden de compra"
                         className="text-(--warning) hover:text-(--warning)"
                       >
                         <XCircle className="h-4 w-4" />
@@ -165,7 +165,7 @@ export function PurchaseOrderTable({
                       variant="ghost"
                       size="sm"
                       onClick={() => onDelete(order.id)}
-                      title="Delete purchase order"
+                      title="Eliminar orden de compra"
                       className="text-(--danger) hover:text-(--danger)"
                     >
                       <Trash2 className="h-4 w-4" />

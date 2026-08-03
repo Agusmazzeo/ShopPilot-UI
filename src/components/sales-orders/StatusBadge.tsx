@@ -2,12 +2,12 @@ import { Badge } from '@/components/ui/badge';
 import { SalesOrderStatus } from '@/models/sales-order.model';
 
 const statusConfig: Record<SalesOrderStatus, { label: string; variant: any }> = {
-  draft: { label: 'Draft', variant: 'secondary' },
-  confirmed: { label: 'Confirmed', variant: 'default' },
-  processing: { label: 'Processing', variant: 'default' },
-  partially_fulfilled: { label: 'Partially Fulfilled', variant: 'default' },
-  fulfilled: { label: 'Fulfilled', variant: 'default' },
-  cancelled: { label: 'Cancelled', variant: 'destructive' },
+  draft: { label: 'Borrador', variant: 'secondary' },
+  confirmed: { label: 'Confirmado', variant: 'default' },
+  processing: { label: 'En proceso', variant: 'default' },
+  partially_fulfilled: { label: 'Parcialmente entregado', variant: 'default' },
+  fulfilled: { label: 'Entregado', variant: 'default' },
+  cancelled: { label: 'Cancelado', variant: 'destructive' },
 };
 
 interface StatusBadgeProps {

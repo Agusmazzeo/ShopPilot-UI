@@ -108,12 +108,12 @@ export default function PurchaseOrderList() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-(--text-dark)">Purchase Orders</h1>
-          <p className="text-(--text-medium)">Manage purchase orders from suppliers</p>
+          <h1 className="text-2xl font-bold text-(--text-dark)">Órdenes de compra</h1>
+          <p className="text-(--text-medium)">Gestioná las órdenes de compra a proveedores</p>
         </div>
         <Button onClick={() => navigate('/purchase-orders/new')} className="gap-2">
           <Plus className="h-4 w-4" />
-          New Purchase Order
+          Nueva orden de compra
         </Button>
       </div>
 
@@ -121,7 +121,7 @@ export default function PurchaseOrderList() {
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-(--text-medium)">Loading purchase orders...</p>
+            <p className="text-(--text-medium)">Cargando órdenes de compra...</p>
           </div>
         </div>
       ) : purchaseOrders.length === 0 ? (
@@ -130,13 +130,13 @@ export default function PurchaseOrderList() {
             <div className="mx-auto h-12 w-12 bg-(--accent-light) rounded-lg flex items-center justify-center mb-4">
               <ShoppingCart className="h-6 w-6 text-(--primary-blue)" />
             </div>
-            <h3 className="text-lg font-medium text-(--text-dark) mb-2">No purchase orders found</h3>
+            <h3 className="text-lg font-medium text-(--text-dark) mb-2">No se encontraron órdenes de compra</h3>
             <p className="text-(--text-medium) mb-4">
-              Get started by creating your first purchase order
+              Comenzá creando tu primera orden de compra
             </p>
             <Button onClick={() => navigate('/purchase-orders/new')} className="gap-2">
               <Plus className="h-4 w-4" />
-              Create Purchase Order
+              Nueva orden de compra
             </Button>
           </div>
         </Card>
@@ -155,7 +155,7 @@ export default function PurchaseOrderList() {
           {total > pageSize && (
             <div className="flex items-center justify-between">
               <p className="text-sm text-(--text-medium)">
-                Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, total)} of {total} purchase orders
+                Mostrando {(page - 1) * pageSize + 1} a {Math.min(page * pageSize, total)} de {total}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -163,14 +163,14 @@ export default function PurchaseOrderList() {
                   onClick={() => setPage(page - 1)}
                   disabled={page === 1}
                 >
-                  Previous
+                  Anterior
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => setPage(page + 1)}
                   disabled={page * pageSize >= total}
                 >
-                  Next
+                  Siguiente
                 </Button>
               </div>
             </div>

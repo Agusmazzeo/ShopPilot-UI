@@ -1,104 +1,128 @@
-import { LowStockItem } from '@/models/inventory.model';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { useState } from 'react';
+import { CircleIconButton } from '@/components/ui/CircleIconButton';
+import { EyeOff, History, Pencil } from 'lucide-react';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { TrendingDown, Package } from 'lucide-react';
 
-interface InventoryTableProps {
-  items: LowStockItem[];
-  onAdjust: (item: LowStockItem) => void;
+// Matches LowStockItem from inventory.model.ts (no productImageUrl / isActive available)
+interface InventoryRow {
+  id: string;          // variantId
+  productName: string;
+  productImageUrl?: string;
+  isActive?: boolean;
+  variantName?: string;
+  sku?: string;
+  quantity: number | null; // currentQuantity; null/-1 = infinite
 }
 
-export function InventoryTable({ items, onAdjust }: InventoryTableProps) {
-  const getStockStatus = (current: number, threshold: number) => {
-    const percentage = (current / threshold) * 100;
-    if (percentage <= 50) return { label: 'Critical', variant: 'destructive' as const };
-    if (percentage <= 100) return { label: 'Low', variant: 'secondary' as const };
-    return { label: 'Normal', variant: 'default' as const };
+interface InventoryTableProps {
+  rows: InventoryRow[];
+  onQuantityChange?: (id: string, quantity: number | null) => void;
+}
+
+function StockInput({
+  quantity,
+  onChange,
+}: {
+  quantity: number | null;
+  onChange: (q: number | null) => void;
+}) {
+  const isInfinite = quantity === null || quantity < 0;
+  const borderClass = isInfinite
+    ? 'border-(--border-color)'
+    : quantity === 0
+    ? 'border-red-400 bg-red-50'
+    : quantity <= 4
+    ? 'border-yellow-400 bg-yellow-50'
+    : 'border-(--border-color)';
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <input
+        type={isInfinite ? 'text' : 'number'}
+        value={isInfinite ? '∞' : quantity ?? ''}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v === '∞' || v === '') onChange(null);
+          else onChange(parseInt(v, 10) || 0);
+        }}
+        className={`w-20 text-sm border rounded-md px-2 py-1.5 text-center outline-none focus:ring-1 focus:ring-(--primary-blue) ${borderClass}`}
+      />
+      <CircleIconButton title="Editar variantes" className="h-7 w-7">
+        <Pencil className="h-3 w-3" />
+      </CircleIconButton>
+    </div>
+  );
+}
+
+export function InventoryTable({ rows, onQuantityChange }: InventoryTableProps) {
+  const [localQuantities, setLocalQuantities] = useState<Record<string, number | null>>({});
+
+  const handleChange = (id: string, q: number | null) => {
+    setLocalQuantities((prev) => ({ ...prev, [id]: q }));
+    onQuantityChange?.(id, q);
   };
 
   return (
-    <Card>
+    <div className="bg-white border border-(--border-color) rounded-lg overflow-hidden">
       <Table>
         <TableHeader>
-          <TableRow>
-            <TableHead>Product</TableHead>
-            <TableHead>Variant</TableHead>
-            <TableHead>SKU</TableHead>
-            <TableHead className="text-right">Current Stock</TableHead>
-            <TableHead className="text-right">Threshold</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+          <TableRow className="bg-(--bg-surface-2)">
+            <TableHead>Producto</TableHead>
+            <TableHead className="w-40">Stock</TableHead>
+            <TableHead className="w-48">Variantes</TableHead>
+            <TableHead className="w-36">SKU</TableHead>
+            <TableHead className="w-16 text-center">Historial</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {items.map((item) => {
-            const status = getStockStatus(item.currentQuantity, item.threshold);
+          {rows.map((row) => {
+            const qty = localQuantities[row.id] !== undefined ? localQuantities[row.id] : row.quantity;
             return (
-              <TableRow key={`${item.variantId}-${item.shopId}`}>
+              <TableRow key={row.id} className="hover:bg-(--bg-surface-2)/40">
                 <TableCell>
-                  <div className="flex items-center gap-2">
-                    <div className="h-8 w-8 bg-(--accent-light) rounded flex items-center justify-center">
-                      <Package className="h-4 w-4 text-(--primary-blue)" />
+                  <div className="flex items-center gap-3">
+                    {row.productImageUrl ? (
+                      <img
+                        src={row.productImageUrl}
+                        alt={row.productName}
+                        className="h-12 w-12 rounded-md object-cover border border-(--border-color) shrink-0"
+                      />
+                    ) : (
+                      <div className="h-12 w-12 rounded-md bg-(--bg-surface-2) border border-(--border-color) shrink-0 flex items-center justify-center text-lg">
+                        📦
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-sm font-medium text-(--primary-blue)">{row.productName}</p>
+                      {row.isActive === false && (
+                        <span className="inline-flex items-center gap-1 mt-0.5 text-xs text-gray-500 bg-gray-100 border border-gray-200 rounded-full px-2 py-0.5">
+                          <EyeOff className="h-3 w-3" /> Oculto
+                        </span>
+                      )}
                     </div>
-                    <p className="font-medium text-(--text-dark)">{item.productName}</p>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <p className="text-(--text-dark)">{item.variantName}</p>
+                  <StockInput quantity={qty} onChange={(q) => handleChange(row.id, q)} />
                 </TableCell>
                 <TableCell>
-                  <code className="text-sm bg-(--accent-light) px-2 py-1 rounded">
-                    {item.sku}
-                  </code>
-                </TableCell>
-                <TableCell className="text-right">
-                  <span
-                    className={`font-medium ${
-                      item.currentQuantity <= item.threshold * 0.5
-                        ? 'text-(--danger)'
-                        : item.currentQuantity <= item.threshold
-                        ? 'text-(--warning)'
-                        : 'text-(--text-dark)'
-                    }`}
-                  >
-                    {item.currentQuantity}
-                  </span>
-                </TableCell>
-                <TableCell className="text-right">
-                  <span className="text-(--text-medium)">{item.threshold}</span>
+                  <span className="text-sm text-(--text-medium)">{row.variantName || '—'}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={status.variant}>
-                    {status.label === 'Critical' && (
-                      <TrendingDown className="h-3 w-3 mr-1" />
-                    )}
-                    {status.label}
-                  </Badge>
+                  <span className="text-sm text-(--text-medium)">{row.sku || 'Sin SKU'}</span>
                 </TableCell>
-                <TableCell className="text-right">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onAdjust(item)}
-                    title="Adjust inventory"
-                  >
-                    Adjust
-                  </Button>
+                <TableCell className="text-center">
+                  <CircleIconButton title="Ver historial">
+                    <History className="h-3.5 w-3.5" />
+                  </CircleIconButton>
                 </TableCell>
               </TableRow>
             );
           })}
         </TableBody>
       </Table>
-    </Card>
+    </div>
   );
 }

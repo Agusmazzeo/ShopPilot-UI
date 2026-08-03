@@ -86,13 +86,13 @@ export default function ShopList() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-(--text-dark)">Shops</h1>
-          <p className="text-(--text-medium)">Manage your shop locations</p>
+          <h1 className="text-2xl font-bold text-(--text-dark)">Tiendas</h1>
+          <p className="text-(--text-medium)">Gestioná tus tiendas</p>
         </div>
         {canManage && (
           <Button onClick={() => navigate('/shops/new')} className="gap-2">
             <Plus className="h-4 w-4" />
-            New Shop
+            Agregar tienda
           </Button>
         )}
       </div>
@@ -102,7 +102,7 @@ export default function ShopList() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-medium)" />
             <Input
-              placeholder="Search shops by name or address..."
+              placeholder="Buscar tiendas por nombre o dirección..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -110,7 +110,7 @@ export default function ShopList() {
             />
           </div>
           <Button onClick={handleSearch} variant="outline">
-            Search
+            Buscar
           </Button>
         </div>
       </Card>
@@ -119,7 +119,7 @@ export default function ShopList() {
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-(--text-medium)">Loading shops...</p>
+            <p className="text-(--text-medium)">Cargando tiendas...</p>
           </div>
         </div>
       ) : shops.length === 0 ? (
@@ -128,14 +128,14 @@ export default function ShopList() {
             <div className="mx-auto h-12 w-12 bg-(--accent-light) rounded-lg flex items-center justify-center mb-4">
               <Store className="h-6 w-6 text-(--primary-blue)" />
             </div>
-            <h3 className="text-lg font-medium text-(--text-dark) mb-2">No shops found</h3>
+            <h3 className="text-lg font-medium text-(--text-dark) mb-2">No se encontraron tiendas</h3>
             <p className="text-(--text-medium) mb-4">
-              {searchQuery ? 'Try a different search term' : 'Get started by adding your first shop'}
+              {searchQuery ? 'Intentá con otro término de búsqueda' : 'Comenzá agregando tu primera tienda'}
             </p>
             {!searchQuery && (
               <Button onClick={() => navigate('/shops/new')} className="gap-2">
                 <Plus className="h-4 w-4" />
-                Add Shop
+                Agregar tienda
               </Button>
             )}
           </div>
@@ -152,7 +152,7 @@ export default function ShopList() {
           {total > pageSize && (
             <div className="flex items-center justify-between">
               <p className="text-sm text-(--text-medium)">
-                Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, total)} of {total} shops
+                Mostrando {(page - 1) * pageSize + 1} a {Math.min(page * pageSize, total)} de {total}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -160,14 +160,14 @@ export default function ShopList() {
                   onClick={() => setPage(page - 1)}
                   disabled={page === 1}
                 >
-                  Previous
+                  Anterior
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => setPage(page + 1)}
                   disabled={page * pageSize >= total}
                 >
-                  Next
+                  Siguiente
                 </Button>
               </div>
             </div>

@@ -5,8 +5,10 @@ import { inventoryService } from '@/services/inventory.service';
 import { LowStockItem, AdjustInventoryRequest } from '@/models/inventory.model';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { InventoryTable } from '@/components/inventory/InventoryTable';
-import { Package, AlertTriangle } from 'lucide-react';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Package, AlertTriangle, Search, SlidersHorizontal } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -15,7 +17,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useShopStore } from '@/stores/shop.store';
 
@@ -28,10 +29,11 @@ export default function InventoryList() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [adjustDialogOpen, setAdjustDialogOpen] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<LowStockItem | null>(null);
+  const [selectedItem] = useState<LowStockItem | null>(null);
   const [adjustmentDelta, setAdjustmentDelta] = useState<string>('');
   const [adjustmentReason, setAdjustmentReason] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const pageSize = 20;
 
   const clientId = user?.clientId;
@@ -62,13 +64,6 @@ export default function InventoryList() {
     }
   };
 
-  const handleAdjust = (item: LowStockItem) => {
-    setSelectedItem(item);
-    setAdjustmentDelta('');
-    setAdjustmentReason('');
-    setAdjustDialogOpen(true);
-  };
-
   const handleSubmitAdjustment = async () => {
     if (!clientId || !selectedItem) return;
 
@@ -97,33 +92,42 @@ export default function InventoryList() {
 
   if (!selectedShopId) {
     return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-(--text-dark)">Inventory Management</h1>
-          <p className="text-(--text-medium)">Monitor and manage stock levels</p>
-        </div>
+      <div className="space-y-4">
+        <PageHeader title="Inventario" />
         <div className="flex flex-col items-center justify-center h-64 gap-3 text-(--text-medium)">
           <Package className="h-10 w-10 opacity-30" />
-          <p className="text-sm">Select a specific shop from the top bar to view inventory.</p>
+          <p className="text-sm">Seleccioná una tienda en la barra superior para ver el inventario.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-(--text-dark)">Inventory Management</h1>
-          <p className="text-(--text-medium)">Monitor and manage stock levels</p>
+    <div className="space-y-4">
+      <PageHeader title="Inventario" />
+
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-medium)" />
+          <Input
+            placeholder="Buscar por nombre, SKU o tags"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9 bg-white"
+          />
         </div>
+        <Button variant="outline" size="sm" className="gap-1.5">
+          <SlidersHorizontal className="h-4 w-4" /> Filtrar
+        </Button>
       </div>
+
+      <p className="text-sm text-(--text-medium)">{total} productos</p>
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-(--text-medium)">Loading inventory...</p>
+            <p className="text-(--text-medium)">Cargando inventario...</p>
           </div>
         </div>
       ) : items.length === 0 ? (
@@ -133,10 +137,10 @@ export default function InventoryList() {
               <Package className="h-6 w-6 text-(--primary-blue)" />
             </div>
             <h3 className="text-lg font-medium text-(--text-dark) mb-2">
-              All stock levels are good
+              Todos los niveles de stock están bien
             </h3>
             <p className="text-(--text-medium)">
-              No items are currently below their low stock thresholds
+              Ningún artículo está por debajo del umbral de stock bajo
             </p>
           </div>
         </Card>
@@ -146,22 +150,29 @@ export default function InventoryList() {
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-(--warning) mt-0.5" />
               <div>
-                <h3 className="font-medium text-(--text-dark)">Low Stock Alert</h3>
+                <h3 className="font-medium text-(--text-dark)">Alerta de stock bajo</h3>
                 <p className="text-sm text-(--text-medium)">
-                  {total} item{total !== 1 ? 's are' : ' is'} currently below the low stock
-                  threshold
+                  {total} artículo{total !== 1 ? 's están' : ' está'} por debajo del umbral de stock bajo
                 </p>
               </div>
             </div>
           </Card>
 
-          <InventoryTable items={items} onAdjust={handleAdjust} />
+          <InventoryTable
+            rows={items.map((item) => ({
+              id: item.variantId,
+              productName: item.productName,
+              variantName: item.variantName,
+              sku: item.sku,
+              quantity: item.currentQuantity,
+            }))}
+          />
 
           {total > pageSize && (
             <div className="flex items-center justify-between">
               <p className="text-sm text-(--text-medium)">
-                Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, total)} of{' '}
-                {total} items
+                Mostrando {(page - 1) * pageSize + 1} a {Math.min(page * pageSize, total)} de{' '}
+                {total}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -169,14 +180,14 @@ export default function InventoryList() {
                   onClick={() => setPage(page - 1)}
                   disabled={page === 1}
                 >
-                  Previous
+                  Anterior
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => setPage(page + 1)}
                   disabled={page * pageSize >= total}
                 >
-                  Next
+                  Siguiente
                 </Button>
               </div>
             </div>
@@ -187,14 +198,14 @@ export default function InventoryList() {
       <Dialog open={adjustDialogOpen} onOpenChange={setAdjustDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Adjust Inventory</DialogTitle>
+            <DialogTitle>Ajustar Inventario</DialogTitle>
             <DialogDescription>
-              Adjust inventory for {selectedItem?.variantName} (SKU: {selectedItem?.sku})
+              Ajustar inventario para {selectedItem?.variantName} (SKU: {selectedItem?.sku})
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="currentQty">Current Quantity</Label>
+              <Label htmlFor="currentQty">Cantidad actual</Label>
               <Input
                 id="currentQty"
                 type="text"
@@ -204,7 +215,7 @@ export default function InventoryList() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="delta">
-                Adjustment (use + or - to increase/decrease)
+                Ajuste (usá + o - para aumentar/disminuir)
               </Label>
               <Input
                 id="delta"
@@ -215,11 +226,11 @@ export default function InventoryList() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="reason">Reason (optional)</Label>
+              <Label htmlFor="reason">Motivo (opcional)</Label>
               <Input
                 id="reason"
                 type="text"
-                placeholder="e.g., Stock recount, damaged goods"
+                placeholder="ej., Reconteo de stock, mercadería dañada"
                 value={adjustmentReason}
                 onChange={(e) => setAdjustmentReason(e.target.value)}
               />
@@ -227,7 +238,7 @@ export default function InventoryList() {
             {adjustmentDelta && !isNaN(parseInt(adjustmentDelta)) && (
               <div className="p-3 bg-(--accent-light) rounded-lg">
                 <p className="text-sm text-(--text-medium)">
-                  New quantity will be:{' '}
+                  Nueva cantidad:{' '}
                   <span className="font-medium text-(--text-dark)">
                     {(selectedItem?.currentQuantity || 0) + parseInt(adjustmentDelta)}
                   </span>
@@ -241,10 +252,10 @@ export default function InventoryList() {
               onClick={() => setAdjustDialogOpen(false)}
               disabled={submitting}
             >
-              Cancel
+              Cancelar
             </Button>
             <Button onClick={handleSubmitAdjustment} disabled={submitting}>
-              {submitting ? 'Adjusting...' : 'Adjust Inventory'}
+              {submitting ? 'Ajustando...' : 'Ajustar inventario'}
             </Button>
           </DialogFooter>
         </DialogContent>

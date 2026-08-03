@@ -490,7 +490,7 @@ export default function ProductForm() {
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-(--text-medium)">Loading product...</p>
+          <p className="text-(--text-medium)">Cargando producto...</p>
         </div>
       </div>
     );
@@ -504,10 +504,10 @@ export default function ProductForm() {
         </Button>
         <div>
           <h1 className="text-2xl font-bold text-(--text-dark)">
-            {isEdit ? 'Edit Product' : 'New Product'}
+            {isEdit ? 'Editar producto' : 'Agregar producto'}
           </h1>
           <p className="text-(--text-medium)">
-            {isEdit ? 'Update product information' : 'Create a new product'}
+            {isEdit ? 'Actualizá la información del producto' : 'Creá un nuevo producto'}
           </p>
         </div>
       </div>
@@ -515,7 +515,7 @@ export default function ProductForm() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Product Information */}
         <Card className="p-6">
-          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Product Information</h2>
+          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Información del producto</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="shopId">Shop *</Label>
@@ -524,7 +524,7 @@ export default function ProductForm() {
                 onValueChange={(value) => setValue('shopId', value, { shouldValidate: true })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a shop" />
+                  <SelectValue placeholder="Seleccioná una tienda" />
                 </SelectTrigger>
                 <SelectContent>
                   {shops.map((shop) => (
@@ -540,24 +540,24 @@ export default function ProductForm() {
             </div>
 
             <div>
-              <Label htmlFor="code">Product Code</Label>
-              <Input id="code" {...register('code')} placeholder="Auto-generated if left blank" />
+              <Label htmlFor="code">Código del producto</Label>
+              <Input id="code" {...register('code')} placeholder="Se genera automáticamente si se deja vacío" />
             </div>
 
             <div className="md:col-span-2">
-              <Label htmlFor="name">Product Name *</Label>
-              <Input id="name" {...register('name')} placeholder="Enter product name" />
+              <Label htmlFor="name">Nombre del producto *</Label>
+              <Input id="name" {...register('name')} placeholder="Ingresá el nombre del producto" />
               {errors.name && (
                 <p className="text-sm text-(--danger) mt-1">{errors.name.message}</p>
               )}
             </div>
 
             <div className="md:col-span-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">Descripción</Label>
               <Input
                 id="description"
                 {...register('description')}
-                placeholder="Product description (optional)"
+                placeholder="Descripción del producto (opcional)"
               />
             </div>
           </div>
@@ -566,13 +566,13 @@ export default function ProductForm() {
         {/* Base pricing — shown only when no variants are configured */}
         {fields.filter((_, i) => !watch(`variants.${i}._deleted`)).length === 0 && (
           <Card className="p-6">
-            <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Pricing & Inventory</h2>
+            <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Precio e inventario</h2>
             <p className="text-sm text-(--text-medium) mb-4">
-              Set a price and quantity for this product. Add variants below if you need size, colour, or other options.
+              Establecé un precio y cantidad para este producto. Agregá variantes si necesitás talle, color u otras opciones.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <Label htmlFor="price">Price</Label>
+                <Label htmlFor="price">Precio</Label>
                 <Input
                   id="price"
                   type="number"
@@ -582,7 +582,7 @@ export default function ProductForm() {
                 />
               </div>
               <div>
-                <Label htmlFor="cost">Cost</Label>
+                <Label htmlFor="cost">Costo</Label>
                 <Input
                   id="cost"
                   type="number"
@@ -592,7 +592,7 @@ export default function ProductForm() {
                 />
               </div>
               <div>
-                <Label htmlFor="quantity">Quantity</Label>
+                <Label htmlFor="quantity">Cantidad</Label>
                 <Input
                   id="quantity"
                   type="number"
@@ -608,9 +608,9 @@ export default function ProductForm() {
         <Card className="p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-(--text-dark)">Product Images</h2>
+              <h2 className="text-lg font-semibold text-(--text-dark)">Imágenes del producto</h2>
               {(existingMedia.length > 0 || pendingMedia.length > 0) && (
-                <p className="text-xs text-(--text-medium) mt-0.5">Drag to reorder</p>
+                <p className="text-xs text-(--text-medium) mt-0.5">Arrastrá para reordenar</p>
               )}
             </div>
           </div>
@@ -630,8 +630,8 @@ export default function ProductForm() {
               className="flex flex-col items-center justify-center gap-2 w-full border-2 border-dashed border-(--border-color) rounded-lg p-8 text-(--text-medium) hover:border-(--primary-blue) hover:bg-(--accent-light) transition-colors cursor-pointer"
             >
               <Plus className="h-6 w-6" />
-              <span className="text-sm">Upload product images</span>
-              <span className="text-xs">JPG, PNG, GIF, WebP up to 10MB</span>
+              <span className="text-sm">Subir imágenes del producto</span>
+              <span className="text-xs">JPG, PNG, GIF, WebP hasta 10MB</span>
             </button>
           ) : (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -691,7 +691,7 @@ export default function ProductForm() {
                     ) : (
                       <>
                         <Plus className="h-5 w-5" />
-                        <span className="text-xs">Add</span>
+                        <span className="text-xs">Agregar</span>
                       </>
                     )}
                   </button>
@@ -704,10 +704,10 @@ export default function ProductForm() {
         {/* Product Variants */}
         <Card className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-(--text-dark)">Product Variants</h2>
+            <h2 className="text-lg font-semibold text-(--text-dark)">Variantes del producto</h2>
             <Button type="button" variant="outline" size="sm" onClick={handleAddVariant}>
               <Plus className="h-4 w-4 mr-2" />
-              Add Variant
+              Agregar variante
             </Button>
           </div>
 
@@ -722,14 +722,14 @@ export default function ProductForm() {
               return (
                 <div key={field.id} className="border border-(--border-color) rounded-lg p-4">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-medium text-(--text-dark)">Variant {index + 1}</h3>
+                    <h3 className="font-medium text-(--text-dark)">Variante {index + 1}</h3>
                     <div className="flex items-center gap-2">
                       <label className="flex items-center gap-2 text-sm">
                         <Checkbox
                           checked={watch(`variants.${index}.isDefault`)}
                           onCheckedChange={() => handleSetDefault(index)}
                         />
-                        <span className="text-(--text-medium)">Default</span>
+                        <span className="text-(--text-medium)">Principal</span>
                       </label>
                       <Button
                         type="button"
@@ -759,7 +759,7 @@ export default function ProductForm() {
                     </div>
 
                     <div className="md:col-span-2">
-                      <Label htmlFor={`variants.${index}.name`}>Variant Name *</Label>
+                      <Label htmlFor={`variants.${index}.name`}>Nombre de variante *</Label>
                       <Input
                         id={`variants.${index}.name`}
                         {...register(`variants.${index}.name`)}
@@ -773,7 +773,7 @@ export default function ProductForm() {
                     </div>
 
                     <div>
-                      <Label htmlFor={`variants.${index}.price`}>Price *</Label>
+                      <Label htmlFor={`variants.${index}.price`}>Precio *</Label>
                       <Input
                         id={`variants.${index}.price`}
                         type="number"
@@ -789,7 +789,7 @@ export default function ProductForm() {
                     </div>
 
                     <div>
-                      <Label htmlFor={`variants.${index}.cost`}>Cost</Label>
+                      <Label htmlFor={`variants.${index}.cost`}>Costo</Label>
                       <Input
                         id={`variants.${index}.cost`}
                         type="number"
@@ -800,7 +800,7 @@ export default function ProductForm() {
                     </div>
 
                     <div>
-                      <Label htmlFor={`variants.${index}.quantity`}>Quantity *</Label>
+                      <Label htmlFor={`variants.${index}.quantity`}>Cantidad *</Label>
                       <Input
                         id={`variants.${index}.quantity`}
                         type="number"
@@ -815,7 +815,7 @@ export default function ProductForm() {
                     </div>
 
                     <div>
-                      <Label htmlFor={`variants.${index}.compareAtPrice`}>Compare At Price</Label>
+                      <Label htmlFor={`variants.${index}.compareAtPrice`}>Precio de comparación</Label>
                       <Input
                         id={`variants.${index}.compareAtPrice`}
                         type="number"
@@ -824,12 +824,12 @@ export default function ProductForm() {
                         placeholder="0.00"
                       />
                       <p className="text-xs text-(--text-medium) mt-1">
-                        Strike-through price shown on storefront
+                        Precio tachado mostrado en la tienda
                       </p>
                     </div>
 
                     <div className="md:col-span-2">
-                      <Label>Weight</Label>
+                      <Label>Peso</Label>
                       <div className="flex gap-2">
                         <Input
                           type="number"
@@ -854,7 +854,7 @@ export default function ProductForm() {
                             setValue(`variants.${index}.requiresShipping`, !!checked)
                           }
                         />
-                        <Label className="font-normal cursor-pointer">Requires shipping</Label>
+                        <Label className="font-normal cursor-pointer">Requiere envío</Label>
                       </div>
 
                       {isEdit && watch(`variants.${index}.id`) && (
@@ -865,7 +865,7 @@ export default function ProductForm() {
                               setValue(`variants.${index}.isActive`, !!checked)
                             }
                           />
-                          <Label className="font-normal cursor-pointer">Active</Label>
+                          <Label className="font-normal cursor-pointer">Activo</Label>
                         </div>
                       )}
                     </div>
@@ -878,10 +878,10 @@ export default function ProductForm() {
 
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => navigate('/products')}>
-            Cancel
+            Cancelar
           </Button>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : isEdit ? 'Update Product' : 'Create Product'}
+            {isSubmitting ? 'Guardando...' : isEdit ? 'Actualizar producto' : 'Crear producto'}
           </Button>
         </div>
       </form>

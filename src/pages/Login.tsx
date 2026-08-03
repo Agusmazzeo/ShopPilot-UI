@@ -54,7 +54,7 @@ export default function Login() {
             <Store className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-(--text-dark)">ShopPilot</h1>
-          <p className="text-sm text-(--text-medium) mt-1">Sign in to your account</p>
+          <p className="text-sm text-(--text-medium) mt-1">Iniciá sesión en tu cuenta</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -64,7 +64,7 @@ export default function Login() {
               id="email"
               type="email"
               {...register('email')}
-              placeholder="Enter your email"
+              placeholder="Ingresá tu email"
               disabled={isSubmitting}
             />
             {errors.email && (
@@ -73,12 +73,12 @@ export default function Login() {
           </div>
 
           <div>
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">Contraseña</Label>
             <Input
               id="password"
               type="password"
               {...register('password')}
-              placeholder="Enter your password"
+              placeholder="Ingresá tu contraseña"
               disabled={isSubmitting}
             />
             {errors.password && (
@@ -95,13 +95,13 @@ export default function Login() {
               className="rounded border-(--border-color)"
             />
             <Label htmlFor="isClientUser" className="font-normal">
-              Client user login
+              Ingreso como usuario de cliente
             </Label>
           </div>
 
           {isClientUser && (
             <div>
-              <Label htmlFor="clientSlug">Client Slug</Label>
+              <Label htmlFor="clientSlug">Slug del cliente</Label>
               <Input
                 id="clientSlug"
                 {...register('clientSlug')}
@@ -112,7 +112,7 @@ export default function Login() {
           )}
 
           <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? 'Signing in...' : 'Sign In'}
+            {isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión'}
           </Button>
         </form>
       </Card>

@@ -111,7 +111,7 @@ export default function CustomerForm() {
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-(--text-medium)">Loading customer...</p>
+          <p className="text-(--text-medium)">Cargando cliente...</p>
         </div>
       </div>
     );
@@ -125,21 +125,21 @@ export default function CustomerForm() {
         </Button>
         <div>
           <h1 className="text-2xl font-bold text-(--text-dark)">
-            {isEdit ? 'Edit Customer' : 'New Customer'}
+            {isEdit ? 'Editar cliente' : 'Agregar cliente'}
           </h1>
           <p className="text-(--text-medium)">
-            {isEdit ? 'Update customer information' : 'Add a new customer to your database'}
+            {isEdit ? 'Actualizá la información del cliente' : 'Agregá un nuevo cliente a tu base de datos'}
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Card className="p-6">
-          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Customer Information</h2>
+          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Información del cliente</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <Label htmlFor="name">Customer Name *</Label>
-              <Input id="name" {...register('name')} placeholder="Enter customer name" />
+              <Label htmlFor="name">Nombre del cliente *</Label>
+              <Input id="name" {...register('name')} placeholder="Ingresá el nombre del cliente" />
               {errors.name && (
                 <p className="text-sm text-(--danger) mt-1">{errors.name.message}</p>
               )}
@@ -159,19 +159,19 @@ export default function CustomerForm() {
             </div>
 
             <div>
-              <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" {...register('phone')} placeholder="+1 (555) 123-4567" />
+              <Label htmlFor="phone">Teléfono</Label>
+              <Input id="phone" {...register('phone')} placeholder="+54 9 11 1234-5678" />
               {errors.phone && (
                 <p className="text-sm text-(--danger) mt-1">{errors.phone.message}</p>
               )}
             </div>
 
             <div className="md:col-span-2">
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="address">Dirección</Label>
               <Input
                 id="address"
                 {...register('address')}
-                placeholder="Street address, city, state, ZIP"
+                placeholder="Calle, ciudad, provincia, código postal"
               />
               {errors.address && (
                 <p className="text-sm text-(--danger) mt-1">{errors.address.message}</p>
@@ -185,10 +185,10 @@ export default function CustomerForm() {
                     checked={watch('isActive')}
                     onCheckedChange={(checked) => setValue('isActive', checked as boolean)}
                   />
-                  <span className="text-sm font-medium text-(--text-dark)">Active Customer</span>
+                  <span className="text-sm font-medium text-(--text-dark)">Cliente activo</span>
                 </label>
                 <p className="text-sm text-(--text-medium) mt-1">
-                  Inactive customers will not appear in customer selection dropdowns
+                  Los clientes inactivos no aparecerán en los selectores de clientes
                 </p>
               </div>
             )}
@@ -197,10 +197,10 @@ export default function CustomerForm() {
 
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => navigate('/customers')}>
-            Cancel
+            Cancelar
           </Button>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : isEdit ? 'Update Customer' : 'Create Customer'}
+            {isSubmitting ? 'Guardando...' : isEdit ? 'Actualizar cliente' : 'Crear cliente'}
           </Button>
         </div>
       </form>

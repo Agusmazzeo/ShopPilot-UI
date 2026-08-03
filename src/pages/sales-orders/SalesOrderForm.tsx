@@ -247,7 +247,7 @@ export default function SalesOrderForm() {
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-(--text-medium)">Loading sales order...</p>
+          <p className="text-(--text-medium)">Cargando orden...</p>
         </div>
       </div>
     );
@@ -262,10 +262,10 @@ export default function SalesOrderForm() {
           </Button>
           <div>
             <h1 className="text-2xl font-bold text-(--text-dark)">
-              {isEdit ? `Sales Order ${order?.orderNumber}` : 'New Sales Order'}
+              {isEdit ? `Venta ${order?.orderNumber}` : 'Agregar orden'}
             </h1>
             <p className="text-(--text-medium)">
-              {isEdit ? 'Update order information' : 'Create a new sales order'}
+              {isEdit ? 'Actualizá la información de la orden' : 'Creá una nueva orden de venta'}
             </p>
           </div>
         </div>
@@ -278,19 +278,19 @@ export default function SalesOrderForm() {
             {order.status === 'draft' && (
               <Button onClick={handleConfirm} variant="outline" size="sm" className="gap-2">
                 <Check className="h-4 w-4" />
-                Confirm
+                Confirmar
               </Button>
             )}
             {order.status === 'confirmed' && (
               <Button onClick={handleFulfill} variant="outline" size="sm" className="gap-2">
                 <Package className="h-4 w-4" />
-                Fulfill
+                Despachar
               </Button>
             )}
             {(order.status === 'draft' || order.status === 'confirmed') && (
               <Button onClick={handleCancel} variant="outline" size="sm" className="gap-2">
                 <X className="h-4 w-4" />
-                Cancel
+                Cancelar
               </Button>
             )}
           </div>
@@ -299,17 +299,17 @@ export default function SalesOrderForm() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Card className="p-6">
-          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Order Information</h2>
+          <h2 className="text-lg font-semibold text-(--text-dark) mb-4">Información de la orden</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="customerId">Customer *</Label>
+              <Label htmlFor="customerId">Cliente *</Label>
               <Select
                 value={watch('customerId')}
                 onValueChange={(value) => setValue('customerId', value, { shouldValidate: true })}
                 disabled={isEdit}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a customer" />
+                  <SelectValue placeholder="Seleccioná un cliente" />
                 </SelectTrigger>
                 <SelectContent>
                   {customers.map((customer) => (
@@ -325,14 +325,14 @@ export default function SalesOrderForm() {
             </div>
 
             <div>
-              <Label htmlFor="shopId">Shop *</Label>
+              <Label htmlFor="shopId">Tienda *</Label>
               <Select
                 value={watch('shopId')}
                 onValueChange={(value) => setValue('shopId', value, { shouldValidate: true })}
                 disabled={isEdit}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a shop" />
+                  <SelectValue placeholder="Seleccioná una tienda" />
                 </SelectTrigger>
                 <SelectContent>
                   {shops.map((shop) => (
@@ -351,10 +351,10 @@ export default function SalesOrderForm() {
 
         <Card className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-(--text-dark)">Order Items</h2>
+            <h2 className="text-lg font-semibold text-(--text-dark)">Artículos de la orden</h2>
             <Button type="button" variant="outline" size="sm" onClick={handleAddItem}>
               <Plus className="h-4 w-4 mr-2" />
-              Add Item
+              Agregar artículo
             </Button>
           </div>
 
@@ -366,7 +366,7 @@ export default function SalesOrderForm() {
             {fields.map((field, index) => (
               <div key={field.id} className="border border-(--border-color) rounded-lg p-4">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-medium text-(--text-dark)">Item {index + 1}</h3>
+                  <h3 className="font-medium text-(--text-dark)">Artículo {index + 1}</h3>
                   {fields.length > 1 && (
                     <Button
                       type="button"
@@ -382,7 +382,7 @@ export default function SalesOrderForm() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="md:col-span-3">
-                    <Label>Product Variant *</Label>
+                    <Label>Variante de producto *</Label>
                     <Select
                       value={watch(`items.${index}.variantId`)}
                       onValueChange={(value) => {
@@ -394,7 +394,7 @@ export default function SalesOrderForm() {
                       }}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a product variant" />
+                        <SelectValue placeholder="Seleccioná una variante de producto" />
                       </SelectTrigger>
                       <SelectContent>
                         {variantOptions.map((v) => (
@@ -412,7 +412,7 @@ export default function SalesOrderForm() {
                   </div>
 
                   <div>
-                    <Label htmlFor={`items.${index}.quantityOrdered`}>Quantity *</Label>
+                    <Label htmlFor={`items.${index}.quantityOrdered`}>Cantidad *</Label>
                     <Input
                       id={`items.${index}.quantityOrdered`}
                       type="number"
@@ -427,7 +427,7 @@ export default function SalesOrderForm() {
                   </div>
 
                   <div>
-                    <Label htmlFor={`items.${index}.unitPrice`}>Unit Price *</Label>
+                    <Label htmlFor={`items.${index}.unitPrice`}>Precio unitario *</Label>
                     <Input
                       id={`items.${index}.unitPrice`}
                       type="number"
@@ -445,7 +445,7 @@ export default function SalesOrderForm() {
 
                 <div className="mt-4 pt-4 border-t border-(--border-color)">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-(--text-medium)">Item Total:</span>
+                    <span className="text-sm text-(--text-medium)">Total del artículo:</span>
                     <span className="font-medium text-(--text-dark)">
                       {formatCurrency(items[index].quantityOrdered * items[index].unitPrice)}
                     </span>
@@ -457,7 +457,7 @@ export default function SalesOrderForm() {
 
           <div className="mt-6 pt-6 border-t border-(--border-color)">
             <div className="flex justify-between items-center">
-              <span className="text-lg font-semibold text-(--text-dark)">Order Total:</span>
+              <span className="text-lg font-semibold text-(--text-dark)">Total de la orden:</span>
               <span className="text-2xl font-bold text-(--primary-blue)">
                 {formatCurrency(calculateTotal())}
               </span>
@@ -467,10 +467,10 @@ export default function SalesOrderForm() {
 
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => navigate('/sales-orders')}>
-            Cancel
+            Cancelar
           </Button>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : isEdit ? 'Update Order' : 'Create Order'}
+            {isSubmitting ? 'Guardando...' : isEdit ? 'Actualizar orden' : 'Crear orden'}
           </Button>
         </div>
       </form>

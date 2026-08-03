@@ -133,7 +133,7 @@ export default function UserList() {
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-(--text-medium)">Loading users...</p>
+            <p className="text-(--text-medium)">Cargando usuarios...</p>
           </div>
         </div>
       );
@@ -146,14 +146,14 @@ export default function UserList() {
             <div className="mx-auto h-12 w-12 bg-(--accent-light) rounded-lg flex items-center justify-center mb-4">
               <Users className="h-6 w-6 text-(--primary-blue)" />
             </div>
-            <h3 className="text-lg font-medium text-(--text-dark) mb-2">No users found</h3>
+            <h3 className="text-lg font-medium text-(--text-dark) mb-2">No se encontraron usuarios</h3>
             <p className="text-(--text-medium) mb-4">
-              {searchQuery ? 'Try a different search term' : 'Get started by adding your first user'}
+              {searchQuery ? 'Intentá con otro término de búsqueda' : 'Comenzá agregando tu primer usuario'}
             </p>
             {!searchQuery && (
               <Button onClick={() => navigate('/users/new')} className="gap-2">
                 <Plus className="h-4 w-4" />
-                Add User
+                Agregar usuario
               </Button>
             )}
           </div>
@@ -173,7 +173,7 @@ export default function UserList() {
         {total > pageSize && (
           <div className="flex items-center justify-between">
             <p className="text-sm text-(--text-medium)">
-              Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, total)} of {total} users
+              Mostrando {(page - 1) * pageSize + 1} a {Math.min(page * pageSize, total)} de {total}
             </p>
             <div className="flex gap-2">
               <Button
@@ -181,14 +181,14 @@ export default function UserList() {
                 onClick={() => setPage(page - 1)}
                 disabled={page === 1}
               >
-                Previous
+                Anterior
               </Button>
               <Button
                 variant="outline"
                 onClick={() => setPage(page + 1)}
                 disabled={page * pageSize >= total}
               >
-                Next
+                Siguiente
               </Button>
             </div>
           </div>
@@ -201,12 +201,12 @@ export default function UserList() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-(--text-dark)">Users</h1>
-          <p className="text-(--text-medium)">Manage user accounts and permissions</p>
+          <h1 className="text-2xl font-bold text-(--text-dark)">Usuarios</h1>
+          <p className="text-(--text-medium)">Gestioná cuentas de usuario y permisos</p>
         </div>
         <Button onClick={() => navigate('/users/new')} className="gap-2">
           <Plus className="h-4 w-4" />
-          New User
+          Agregar usuario
         </Button>
       </div>
 
@@ -215,7 +215,7 @@ export default function UserList() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-medium)" />
             <Input
-              placeholder="Search users by name, email, or username..."
+              placeholder="Buscar usuarios por nombre, email o usuario..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -223,7 +223,7 @@ export default function UserList() {
             />
           </div>
           <Button onClick={handleSearch} variant="outline">
-            Search
+            Buscar
           </Button>
         </div>
       </Card>
@@ -231,19 +231,19 @@ export default function UserList() {
       {isPlatformRole ? (
         <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v as 'client' | 'platform'); setPage(1); }}>
           <TabsList className="grid w-full max-w-md grid-cols-2">
-            <TabsTrigger value="client">Client Users</TabsTrigger>
-            <TabsTrigger value="platform">Platform Users</TabsTrigger>
+            <TabsTrigger value="client">Usuarios de cliente</TabsTrigger>
+            <TabsTrigger value="platform">Usuarios de plataforma</TabsTrigger>
           </TabsList>
 
           <TabsContent value="client" className="space-y-4">
             <div className="flex items-center gap-3">
-              <span className="text-sm text-(--text-medium) shrink-0">Client:</span>
+              <span className="text-sm text-(--text-medium) shrink-0">Cliente:</span>
               <Select
                 value={selectedClientId ?? ''}
                 onValueChange={(v) => { setSelectedClientId(v); setPage(1); }}
               >
                 <SelectTrigger className="w-64 h-8">
-                  <SelectValue placeholder="Select a client..." />
+                  <SelectValue placeholder="Seleccioná un cliente..." />
                 </SelectTrigger>
                 <SelectContent>
                   {clients.map((c) => (
@@ -255,8 +255,8 @@ export default function UserList() {
             {selectedClientId ? renderUserContent() : (
               <Card className="p-12 text-center">
                 <Users className="h-10 w-10 text-(--text-light) mx-auto mb-3" />
-                <p className="font-medium text-(--text-dark)">Select a client</p>
-                <p className="text-sm text-(--text-medium) mt-1">Choose a client above to view its users.</p>
+                <p className="font-medium text-(--text-dark)">Seleccioná un cliente</p>
+                <p className="text-sm text-(--text-medium) mt-1">Elegí un cliente arriba para ver sus usuarios.</p>
               </Card>
             )}
           </TabsContent>
